@@ -6,17 +6,18 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/ayushrskiaa/BP-writingTool/releases)
 [![Security Status](https://img.shields.io/badge/Security-CodeQL%20Active-brightgreen.svg)](https://github.com/ayushrskiaa/BP-writingTool/security/code-scanning)
 
-## 📋 Table of Contents
-- [🚀 Features](#-features)
-- [💻 Installation](#-installation)
-- [🔧 Usage](#-usage)
-- [📱 Screenshots](#-screenshots)
-- [🔒 Security](#-security)
-- [📞 Support](#-support)
+<table>
+  <tr>
+    <td><img src="doc/1.png" alt="alt text" width="600"/></td>
+    <td><img src="doc/2.png" alt="alt text" width="600"/></td>
+  </tr>
+  <tr>
+    <td><img src="doc/3.png" alt="alt text" width="600"/></td>
+    <td><img src="doc/4.png" alt="alt text" width="600"/></td>
+  </tr>
+</table>
 
----
-
-## 🚀 Features
+## About
 
 **बिहार पुलिस नोटबुक टूल** एक specialized desktop application है जो **बिहार पुलिस** के लिए बनाया गया है। इस tool से officers और staff Hindi में documents create और manage कर सकते हैं।
 
