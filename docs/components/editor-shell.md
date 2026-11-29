@@ -70,3 +70,13 @@ On the mobile layout (<1024px) the format toolbar is a `position: fixed` bar ([`
 ## Icons
 
 Icons are local, not a font or CDN. Markup stays `<i class="fas fa-name" aria-hidden="true"></i>`; [`css/icons.css`](../../editor/css/icons.css) draws each name as a Lucide-style SVG (24px grid, 2px stroke) used as a CSS mask over `currentColor`. They follow the text colour and `font-size`, add no network request and work offline. To add one, add a `.fa-<name>` rule there; `js/icons.test.js` fails if the HTML or JS uses a name with no rule. Icons are decorative, so the button carries the `aria-label` / `title`.
+
+## Layout stability (CLS)
+
+Anything the browser cannot size until a file arrives pushes the rest of the page around when it does. Three boxes are reserved up front:
+
+- **Web fonts.** Roboto and Noto Sans Devanagari come from Google Fonts with `display=swap`, so text first paints in a local font. [`css/fonts.css`](../../editor/css/fonts.css) declares each family a second time as `"<font> Local"` with a `local()`-only `src`, named right after it in every stack: a device that already has the font (Android ships both) paints the final font from the first frame instead of swapping. A device without it falls through to the next family, exactly as before, so the rule can never make the first paint worse. The pages preconnect to `fonts.googleapis.com` / `fonts.gstatic.com` and make one combined request rather than one per family. `css/fonts.test.js` fails if a stack or a page drifts.
+- **The header logo.** `images/bihar-police-logo.svg` is 250 × 292.83, and the stylesheet renders it at `height: 28px; width: auto` — so the `width`/`height` attributes, and a matching `aspect-ratio`, have to state that ratio or the header row re-flows by ~4px when the SVG lands. `css/layout-stability.test.js` keeps the three in step.
+- **Pictures in a document.** An image node stores its natural pixel size (`w` / `h`, written by `prepareImage`) alongside its percentage width, and the node view puts them on the `<img>` as `width`/`height` before the data URL decodes. Without them a picture lays out at zero height and grows into place as the document opens. Documents written before this keep working: the ratio is measured on `load` as it always was.
+
+Measured in Chrome; see the comments in `css/fonts.css` for where the metrics came from.

@@ -49,7 +49,7 @@
 }
 body {
     background: var(--color-background-gradient);
-    font-family: 'Noto Sans Devanagari', 'Roboto', Arial, sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', 'Roboto', 'Roboto Local', Arial, sans-serif;
     margin: 0;
 }
 
@@ -186,7 +186,7 @@ body {
     margin: 70px auto 48px auto;
     box-sizing: border-box;
     padding: 0;
-    font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', Arial, sans-serif;
     font-size: 16px;
     line-height: 24px;
     color: var(--color-text-primary);
@@ -550,7 +550,7 @@ span.diary-dotted-flow:focus {
     border: none;
     resize: none;
     overflow: hidden;
-    font-family: 'Noto Sans Devanagari', Arial, sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', Arial, sans-serif;
     font-size: 16px;
     line-height: 24px;
     --cell-pad-y: 4px;
@@ -788,7 +788,7 @@ span.diary-dotted-flow:focus {
 }
 
 .brand-mark-hindi {
-    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: var(--brand-primary);
@@ -848,7 +848,7 @@ span.diary-dotted-flow:focus {
     padding: 0 12px;
     border: 1px solid var(--color-border-light);
     border-radius: 8px;
-    font-family: "Roboto", Helvetica, sans-serif;
+    font-family: "Roboto", "Roboto Local", Helvetica, sans-serif;
     font-size: 14px;
     font-weight: 500;
     color: var(--color-text-primary);
@@ -1124,7 +1124,7 @@ span.diary-dotted-flow:focus {
 
 .history-item-time {
     color: var(--color-text-secondary);
-    font-family: "Roboto", Helvetica;
+    font-family: "Roboto", "Roboto Local", Helvetica;
     font-size: 12px;
 }
 
@@ -1174,7 +1174,7 @@ span.diary-dotted-flow:focus {
 .suggestion {
     padding: 6px 12px;
     cursor: pointer;
-    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', sans-serif;
     font-size: 15px;
     white-space: nowrap;
 }
@@ -1196,7 +1196,10 @@ span.diary-dotted-flow:focus {
 
 .bihar-police-logo-header {
     height: 28px;
+    /* The SVG is 250 x 292.83. Stating the ratio reserves the right width
+       before it loads, so the header row never re-flows around it. */
     width: auto;
+    aspect-ratio: 250 / 293;
     display: block;
     flex-shrink: 0;
 }
@@ -1224,7 +1227,7 @@ span.diary-dotted-flow:focus {
     background: rgba(1, 0, 128, 0.92);
     color: var(--brand-white);
     border-radius: 10px;
-    font-family: 'Noto Sans Devanagari', 'Roboto', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', 'Roboto', 'Roboto Local', sans-serif;
     font-size: 13px;
     line-height: 1.4;
     box-shadow: var(--shadow-popup);
@@ -1257,7 +1260,7 @@ span.diary-dotted-flow:focus {
     min-width: 36px;
     padding: 0 10px;
     border-radius: 999px;
-    font-family: 'Noto Sans Devanagari', 'Roboto', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', 'Roboto', 'Roboto Local', sans-serif;
     font-size: 12px;
     font-weight: 600;
 }
@@ -1386,7 +1389,7 @@ span.diary-dotted-flow:focus {
     box-shadow: var(--shadow-popup);
     background: var(--brand-white);
     color: var(--color-text-primary);
-    font-family: 'Noto Sans Devanagari', 'Roboto', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', 'Roboto', 'Roboto Local', sans-serif;
 }
 
 .dictation-sheet::backdrop {
@@ -1592,7 +1595,7 @@ span.diary-dotted-flow:focus {
     border-radius: 10px;
     box-shadow: var(--shadow-popup);
     overflow: hidden;
-    font-family: "Roboto", "Noto Sans Devanagari", sans-serif;
+    font-family: "Roboto", "Roboto Local", "Noto Sans Devanagari", "Noto Sans Devanagari Local", sans-serif;
 }
 
 .punctuation-head {
@@ -1642,7 +1645,7 @@ span.diary-dotted-flow:focus {
     border-radius: 8px;
     background: var(--color-background-soft, #f7f9fc);
     color: var(--color-text-primary, #1f2937);
-    font-family: "Noto Sans Devanagari", sans-serif;
+    font-family: "Noto Sans Devanagari", "Noto Sans Devanagari Local", sans-serif;
     font-size: 18px;
     cursor: pointer;
     transition: background 0.12s ease, border-color 0.12s ease;
@@ -1703,7 +1706,7 @@ span.diary-dotted-flow:focus {
     white-space: nowrap;
 }
 .translit-glyph {
-    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', sans-serif;
     font-size: 13px;
 }
 .translit-toggle-wrapper:not(:has(#translitToggle:checked)) .translit-label {
@@ -1885,7 +1888,7 @@ dialog {
     border-radius: 12px;
     box-shadow: var(--shadow-strong, 0 12px 40px rgba(0, 0, 0, 0.25));
     color: var(--color-text-primary);
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Roboto', 'Roboto Local', sans-serif;
 }
 
 .trash-dialog[open] {

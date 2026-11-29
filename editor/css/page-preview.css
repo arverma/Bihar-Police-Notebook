@@ -51,7 +51,7 @@
     padding: 6px 12px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Roboto", Helvetica, sans-serif;
+    font-family: "Roboto", "Roboto Local", Helvetica, sans-serif;
     box-shadow: var(--shadow-medium);
     cursor: pointer;
 }

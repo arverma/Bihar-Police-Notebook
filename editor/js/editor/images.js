@@ -19,6 +19,13 @@ import { prepareImage, imageFilesFrom } from './image-file.js';
 export const MIN_WIDTH_PCT = 10;
 export const WIDTH_STEP_PCT = 10;
 
+/** A stored natural pixel dimension (`w` / `h`), or null when unknown. */
+export function naturalSize(value) {
+    const n = typeof value === 'string' ? parseFloat(value) : Number(value);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return Math.round(n);
+}
+
 /** A stored width as a whole percentage in [MIN, 100], or null for natural size. */
 export function clampWidth(value) {
     const n = typeof value === 'string' ? parseFloat(value) : Number(value);
@@ -112,7 +119,29 @@ class ImageView {
         else this.img.removeAttribute('title');
         const w = clampWidth(width);
         this.dom.style.width = w ? `${w}%` : '';
+        this.reserveBox();
         this.syncRatio();
+    }
+
+    /**
+     * Reserve the image's box from the stored natural size, before the data
+     * URL decodes. `width`/`height` attributes plus the stylesheet's
+     * `width: 100%; height: auto` give the browser the aspect ratio up front,
+     * so the picture is laid out at its final height from the first frame.
+     */
+    reserveBox() {
+        const w = naturalSize(this.node.attrs.w);
+        const h = naturalSize(this.node.attrs.h);
+        if (w && h) {
+            this.img.setAttribute('width', String(w));
+            this.img.setAttribute('height', String(h));
+            this.dom.style.setProperty('--bp-img-ratio', String(w / h));
+        } else {
+            // A document written before the size was stored: nothing to
+            // reserve, so fall back to measuring on load (syncRatio).
+            this.img.removeAttribute('width');
+            this.img.removeAttribute('height');
+        }
     }
 
     /** The box caps width by aspect ratio, so height never exceeds the box. */
@@ -229,6 +258,20 @@ export const FlowImage = Image.extend({
                     const w = clampWidth(attrs.width);
                     return w ? { 'data-width': String(w), style: `width: ${w}%` } : {};
                 },
+            },
+            // Natural pixel size. Rendered as the plain `width`/`height`
+            // attributes so the browser knows the aspect ratio before the
+            // data URL decodes and reserves the box instead of growing into
+            // it (a layout shift every time a document with pictures opens).
+            w: {
+                default: null,
+                parseHTML: (el) => naturalSize(el.getAttribute('width')) ?? naturalSize(el.naturalWidth),
+                renderHTML: (attrs) => (naturalSize(attrs.w) ? { width: String(naturalSize(attrs.w)) } : {}),
+            },
+            h: {
+                default: null,
+                parseHTML: (el) => naturalSize(el.getAttribute('height')) ?? naturalSize(el.naturalHeight),
+                renderHTML: (attrs) => (naturalSize(attrs.h) ? { height: String(naturalSize(attrs.h)) } : {}),
             },
         };
     },

@@ -66,7 +66,7 @@ body.app-shell {
     z-index: 25;
     margin: 0;
     color: var(--color-text-primary);
-    font-family: "Roboto", Helvetica, sans-serif;
+    font-family: "Roboto", "Roboto Local", Helvetica, sans-serif;
     line-height: 1.6;
 }
 
@@ -476,7 +476,10 @@ body.app-shell {
 
 .bihar-police-logo-header {
     height: 28px;
+    /* The SVG is 250 x 292.83. Stating the ratio reserves the right width
+       before it loads, so the header row never re-flows around it. */
     width: auto;
+    aspect-ratio: 250 / 293;
     display: block;
     flex-shrink: 0;
 }
