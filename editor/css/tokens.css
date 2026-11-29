@@ -1,6 +1,13 @@
 :root {
-    /* Layout shell */
-    --layout-header-h: 56px;
+    /* Layout shell.
+       --layout-header-h is the header's real height, borders included: the
+       app body is offset by it (--chrome-top) before main.js has measured
+       anything, so a token that disagrees with the rendered header moves the
+       whole page the moment the app mounts. Desktop fits the format toolbar
+       (56px tall) plus 16px padding and 5px of borders; the mobile layout
+       docks the toolbar elsewhere, so its row is the 36px name field plus the
+       same padding and borders. tests/header-reserve.spec.js pins both. */
+    --layout-header-h: 77px;
     --layout-header-h-multi: 104px;
     --layout-sidebar-w: 300px;
     --layout-sidebar-nudge: 160px;
@@ -29,7 +36,7 @@
 
 @media (max-width: 1023px) {
     :root {
-        --layout-header-h-multi: 56px;
+        --layout-header-h-multi: 57px;
         --layout-header-h: var(--layout-header-h-multi);
         --chrome-top: calc(var(--layout-header-h-multi) + var(--safe-top));
     }

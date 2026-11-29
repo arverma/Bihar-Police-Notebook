@@ -93,8 +93,12 @@ function toBlob(canvas, type, quality) {
 }
 
 /**
+ * Natural pixel dimensions come back with the source: stored on the node, they
+ * let the editor reserve the image's box before the data URL decodes, so a
+ * document with pictures does not jump as it opens (CLS).
+ *
  * @param {File} file
- * @returns {Promise<{ src: string, alt: string }>}
+ * @returns {Promise<{ src: string, alt: string, w: number, h: number }>}
  * @throws when the file cannot be decoded as an image
  */
 export async function prepareImage(file) {
@@ -120,7 +124,12 @@ export async function prepareImage(file) {
         }
         const out = await toBlob(canvas, alpha ? 'image/png' : 'image/jpeg', JPEG_QUALITY);
         const keep = fits && KEEP_TYPES.has(file.type) && file.size <= out.size;
-        return { src: await readAsDataURL(keep ? file : out), alt };
+        return {
+            src: await readAsDataURL(keep ? file : out),
+            alt,
+            w: keep ? decoded.width : width,
+            h: keep ? decoded.height : height,
+        };
     } finally {
         decoded.close();
     }

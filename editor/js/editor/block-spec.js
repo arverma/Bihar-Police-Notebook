@@ -7,7 +7,8 @@
  *   { ol: ['a', 'b'], start, cont }         → ordered list
  *   { table: [['h1','h2'], ['a','b']], header, cont }
  *                                           → table (header: first row is <th>)
- *   { img: 'data:…', width }                → image (width: % of the column)
+ *   { img: 'data:…', width, w, h }          → image (width: % of the column,
+ *                                           w/h: natural pixel size)
  */
 
 /** ProseMirror JSON for one block spec. */
@@ -33,7 +34,7 @@ export function blockJSON(b) {
             })),
         };
     }
-    if (b.img) return { type: 'image', attrs: { src: b.img, width: b.width ?? null } };
+    if (b.img) return { type: 'image', attrs: { src: b.img, width: b.width ?? null, w: b.w ?? null, h: b.h ?? null } };
     return {
         type: 'paragraph',
         attrs: { cont: Boolean(b.cont), textAlign: b.align ?? null },
