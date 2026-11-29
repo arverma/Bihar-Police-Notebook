@@ -66,7 +66,7 @@ body.app-shell {
     z-index: 25;
     margin: 0;
     color: var(--color-text-primary);
-    font-family: "Roboto", "Roboto Local", Helvetica, sans-serif;
+    font-family: "Roboto", Helvetica, sans-serif;
     line-height: 1.6;
 }
 

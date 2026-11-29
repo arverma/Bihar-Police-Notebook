@@ -49,7 +49,7 @@
     white-space: break-spaces;
     /* ProseMirror disables ligatures by default; Devanagari needs them. */
     font-variant-ligatures: normal;
-    font-family: 'Noto Sans Devanagari', 'Noto Sans Devanagari Local', Arial, sans-serif;
+    font-family: 'Noto Sans Devanagari', Arial, sans-serif;
     font-size: 16px;
     line-height: 24px;
     color: var(--color-text-primary);
@@ -280,7 +280,7 @@
     border-radius: 12px;
     box-shadow: var(--shadow-strong, 0 12px 40px rgba(0, 0, 0, 0.25));
     color: var(--color-text-primary);
-    font-family: 'Roboto', 'Roboto Local', sans-serif;
+    font-family: 'Roboto', sans-serif;
 }
 
 .unsupported-dialog::backdrop {
@@ -461,7 +461,7 @@
     border-radius: 8px;
     background: var(--brand-white, #fff);
     box-shadow: 0 8px 24px rgba(26, 54, 93, 0.18);
-    font-family: "Roboto", "Roboto Local", Helvetica, sans-serif;
+    font-family: "Roboto", Helvetica, sans-serif;
 }
 
 .tc-menu[hidden] {
