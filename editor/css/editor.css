@@ -132,8 +132,20 @@ body {
     display: none;
 }
 
+/*
+ * The toolbar ships with `hidden` and js/editor/toolbar.js clears it once the
+ * commands are wired. On the desktop layout it is a flex item in the header
+ * row, so collapsing it to `display: none` meanwhile made the header 20px
+ * shorter and let the brand and PDF button spread across the middle — then
+ * everything snapped back when the app mounted (a ~0.24 layout shift of the
+ * whole page). `visibility` keeps the box, and the mount changes nothing.
+ *
+ * On the mobile layout the toolbar is `position: fixed` above the keyboard
+ * and `display: none` until `.is-docked` (header-responsive.css), so it
+ * occupies no header space there either way.
+ */
 .format-toolbar[hidden] {
-    display: none !important;
+    visibility: hidden;
 }
 
 .format-toolbar button {
