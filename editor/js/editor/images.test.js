@@ -108,7 +108,13 @@ describe('image width', () => {
     };
 
     test('pasted HTML keeps a data: image and its percentage width', () => {
-        expect(open(`<img src="${PNG}" data-width="40">`)).toEqual([{ src: PNG, alt: null, title: null, width: 40 }]);
+        expect(open(`<img src="${PNG}" data-width="40">`))
+            .toEqual([{ src: PNG, alt: null, title: null, width: 40, w: null, h: null }]);
+    });
+
+    test('pasted HTML keeps the natural pixel size, so the box can be reserved', () => {
+        expect(open(`<img src="${PNG}" width="800" height="600">`))
+            .toEqual([{ src: PNG, alt: null, title: null, width: null, w: 800, h: 600 }]);
     });
 
     test('pasted HTML drops remote images, so a document never depends on a server', () => {
@@ -126,6 +132,34 @@ describe('image width', () => {
         expect(box.style.width).toBe('35%');
         expect(box.querySelector('img').getAttribute('alt')).toBe('');
         expect(box.querySelector('.bp-image-handle').classList.contains('screen-only')).toBe(true);
+    });
+
+    test('a stored natural size reserves the image box before the picture decodes', () => {
+        editor = new Editor({
+            element: document.body.appendChild(document.createElement('div')),
+            extensions: letterExtensions(),
+            content: letterDoc([[{ img: PNG, w: 1200, h: 900 }, 'x']]).toJSON(),
+            injectCSS: false,
+        });
+        const box = editor.view.dom.querySelector('.bp-image');
+        const img = box.querySelector('img');
+        // No load event has fired: the box is still laid out at its final ratio.
+        expect(img.getAttribute('width')).toBe('1200');
+        expect(img.getAttribute('height')).toBe('900');
+        expect(box.style.getPropertyValue('--bp-img-ratio')).toBe(String(1200 / 900));
+    });
+
+    test('a document written before the size was stored reserves nothing and still renders', () => {
+        editor = new Editor({
+            element: document.body.appendChild(document.createElement('div')),
+            extensions: letterExtensions(),
+            content: letterDoc([[{ img: PNG }, 'x']]).toJSON(),
+            injectCSS: false,
+        });
+        const img = editor.view.dom.querySelector('.bp-image img');
+        expect(img.hasAttribute('width')).toBe(false);
+        expect(img.hasAttribute('height')).toBe(false);
+        expect(img.getAttribute('src')).toBe(PNG);
     });
 
     test('Alt+→ widens a selected image by one step; undo right after inserting keeps the image', () => {
