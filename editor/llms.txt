@@ -5,7 +5,8 @@ BP Diary is a free browser-based Hindi case diary and letter writing tool for Bi
 ## Key Pages
 
 - Home (https://bpdiary.arverma.dev/): Write case diaries and letters in Hindi with A4 print and PDF export
-- Help (https://bpdiary.arverma.dev/help): How to use BP Diary, Hindi typing, privacy, and shortcuts
+- Help (https://bpdiary.arverma.dev/help): How to use BP Diary, Hindi typing, and shortcuts
+- Privacy Policy (https://bpdiary.arverma.dev/privacy): What data the app handles, Google Drive backup and Google user data, deletion
 - Hindi guide (https://bpdiary.arverma.dev/guide/case-diary-kaise-likhein): How to write a Bihar Police case diary in Hindi
 - English guide (https://bpdiary.arverma.dev/guide/bihar-police-case-diary-format): Case diary format and writing instructions
 
