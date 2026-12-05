@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy: Bihar Police Notebook (BP Diary)</title>
+    <meta name="description"
+        content="Privacy Policy for Bihar Police Notebook (BP Diary): what data the app handles, how Google Drive backup and Google user data are used, retention, and how to delete your data.">
+    <link rel="canonical" href="https://bpdiary.arverma.dev/privacy">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bpdiary.arverma.dev/privacy">
+    <meta property="og:title" content="Privacy Policy — Bihar Police Notebook">
+    <meta property="og:description"
+        content="What data Bihar Police Notebook handles, how optional Google Drive backup works, and how to delete your data.">
+    <meta property="og:site_name" content="BP Diary">
+    <meta property="og:image" content="https://bpdiary.arverma.dev/images/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+    <link rel="apple-touch-icon" sizes="128x128" href="images/icon128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/editor.css">
+    <style>
+        body.help-body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--color-background-gradient);
+        }
+
+        .help-page {
+            max-width: 40rem;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
+            line-height: 1.55;
+        }
+
+        .help-page h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand-primary);
+            margin: 0 0 0.35rem;
+        }
+
+        .help-credit {
+            margin: 2rem 0 0;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .help-page .updated {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+            margin: 0 0 1.75rem;
+        }
+
+        .help-back {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            text-decoration: none;
+        }
+
+        .help-back:hover {
+            color: var(--brand-primary);
+        }
+
+        .policy h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            margin: 1.75rem 0 0.5rem;
+        }
+
+        .policy p,
+        .policy li {
+            font-size: 0.95rem;
+            color: var(--color-text-primary);
+            margin: 0 0 0.75rem;
+        }
+
+        .policy ul {
+            margin: 0 0 0.75rem;
+            padding-left: 1.25rem;
+        }
+
+        .policy a {
+            color: var(--brand-primary);
+        }
+
+        .policy-callout {
+            padding: 0.85rem 1rem;
+            background: var(--color-surface-secondary);
+            border: 1px solid var(--color-border-lighter);
+            border-radius: 8px;
+        }
+
+        .help-section {
+            margin: 0 0 0.75rem;
+            background: var(--brand-white);
+            border: 1px solid var(--color-border-medium);
+            border-radius: 8px;
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+        }
+
+        .help-section > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.9rem 1rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            user-select: none;
+        }
+
+        .help-section > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .help-section > summary::after {
+            content: '';
+            width: 0.45rem;
+            height: 0.45rem;
+            border-right: 2px solid var(--color-text-muted);
+            border-bottom: 2px solid var(--color-text-muted);
+            transform: rotate(45deg);
+            transition: transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .help-section[open] > summary::after {
+            transform: rotate(-135deg);
+        }
+
+        .help-section-body {
+            padding: 0 1rem 1rem;
+            border-top: 1px solid var(--color-border-lighter);
+        }
+
+        .help-section-body h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            margin: 1rem 0 0.4rem;
+        }
+
+        .help-section-body h3:first-child {
+            margin-top: 0.85rem;
+        }
+
+        .help-section-body p,
+        .help-section-body li {
+            color: var(--color-text-primary);
+            font-size: 0.95rem;
+            margin: 0 0 0.75rem;
+        }
+
+        .help-section-body ul {
+            margin: 0 0 0.75rem;
+            padding-left: 1.25rem;
+        }
+
+        .help-section-body a {
+            color: var(--brand-primary);
+        }
+
+        .dev-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.85rem 0 0.75rem;
+        }
+
+        .dev-list li {
+            margin: 0 0 0.75rem;
+            padding: 0.85rem 1rem;
+            background: var(--color-surface-secondary);
+            border: 1px solid var(--color-border-lighter);
+            border-radius: 8px;
+        }
+
+        .dev-list strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            color: var(--brand-primary);
+        }
+
+        .dev-list .dev-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .shortcuts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0 0.75rem;
+            font-size: 0.95rem;
+            background: var(--color-surface-secondary);
+            border: 1px solid var(--color-border-lighter);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .shortcuts-table th,
+        .shortcuts-table td {
+            text-align: left;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid var(--color-border-lighter);
+            vertical-align: top;
+        }
+
+        .shortcuts-table th {
+            background: var(--brand-white);
+            color: var(--brand-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .shortcuts-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .shortcuts-table kbd {
+            display: inline-block;
+            padding: 0.12rem 0.4rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            background: var(--brand-white);
+            border: 1px solid var(--color-border-medium);
+            border-radius: 4px;
+            color: var(--color-text-primary);
+        }
+    </style>
+</head>
+
+<body class="help-body">
+    <main class="help-page policy">
+        <a class="help-back" href="/">← Bihar Police Notebook</a>
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: December 5, 2026</p>
+
+        <p>
+            This Privacy Policy explains what information <strong>Bihar Police Notebook</strong> ("BP Diary",
+            "the app", "we") handles when you use <a href="https://bpdiary.arverma.dev/">bpdiary.arverma.dev</a>.
+            BP Diary is a free, independent tool for writing Hindi letters and case diaries. It is
+            <strong>not</strong> an official Bihar Police or government product.
+        </p>
+
+        <div class="policy-callout">
+            <p>
+                <strong>In short / संक्षेप में:</strong> BP Diary has no servers and no user accounts. Your documents stay in
+                your own browser. If you choose to turn on Google Drive backup, copies of your documents are saved to
+                <em>your own</em> Google Drive, and nobody else, including us, can read them.
+                आपके लिखे डॉक्यूमेंट सिर्फ आपके ब्राउज़र में रहते हैं। Google Drive बैकअप चालू करने पर उनकी कॉपी सिर्फ आपके अपने Drive में सेव होती है।
+            </p>
+        </div>
+
+        <h2 id="data-we-handle">1. Information the app handles</h2>
+        <ul>
+            <li>
+                <strong>Your documents.</strong> The letters and diaries you write, including any text, tables and images you
+                add, are stored in your browser's local storage (IndexedDB) on your device. They are never sent to a
+                server operated by us, because we do not operate one for your documents.
+            </li>
+            <li>
+                <strong>Preferences.</strong> Small settings such as the Hindi typing toggle are kept in your browser's
+                local storage.
+            </li>
+            <li>
+                <strong>Google Drive connection (optional).</strong> Described in the next section.
+            </li>
+        </ul>
+        <p>
+            We do not collect your name, phone number, case details or any other personal information, and we do not use
+            advertising, analytics or tracking cookies.
+        </p>
+
+        <h2 id="google-user-data">2. Google user data and Google Drive backup</h2>
+        <p>
+            Google Drive backup is <strong>optional</strong> and is off until you press the connect button in the History
+            panel. When you connect, you sign in with Google and approve the following access:
+        </p>
+        <ul>
+            <li>
+                <strong>Scope requested:</strong> <code>https://www.googleapis.com/auth/drive.file</code>. This is the
+                narrowest Drive scope. It lets the app see and manage <em>only the files and folders the app itself
+                creates</em>. It cannot see, read or change any other file in your Drive.
+            </li>
+            <li>
+                <strong>What we access:</strong> a folder named "Bihar Police Notebook Backup" in your My Drive, and the
+                backup files of your documents inside it.
+            </li>
+            <li>
+                <strong>Your Google account email address.</strong> After you connect, the app reads your account email from
+                Google (via the Drive "about" endpoint) and shows it in the History panel so you can see which account is
+                connected. It is kept only in your browser.
+            </li>
+        </ul>
+
+        <h3>How Google user data is used</h3>
+        <ul>
+            <li><strong>Sync all</strong> uploads your local documents to the backup folder and downloads backups from it
+                into this browser, so you can restore your work on another device.</li>
+            <li><strong>Sync new</strong> uploads only the documents that have not been backed up yet.</li>
+            <li>The data is used solely to provide these backup and restore features that you request. It is not used for
+                any other purpose.</li>
+        </ul>
+
+        <h3>Where it goes and how long it is kept</h3>
+        <ul>
+            <li>The communication happens directly between your browser and Google's APIs. <strong>No Google user data
+                    passes through, or is stored on, any server of ours.</strong></li>
+            <li>The temporary access token Google issues is stored in your browser (IndexedDB) and is kept for at most 24
+                hours, after which you are asked to sign in again.</li>
+            <li>Backup files remain in your Google Drive until you delete them.</li>
+        </ul>
+
+        <h3>Limited Use disclosure</h3>
+        <p>
+            BP Diary's use and transfer to any other app of information received from Google APIs will adhere to the
+            <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes"
+                target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use
+            requirements. In particular:
+        </p>
+        <ul>
+            <li>We use Google user data only to provide and improve the user-facing backup and restore features described
+                above.</li>
+            <li>We do not transfer Google user data to others, except as needed to provide those features, to comply with
+                law, or as part of a merger or sale with your notice.</li>
+            <li>We do not use Google user data for serving advertisements, including retargeting or interest-based
+                advertising.</li>
+            <li>We do not allow humans to read Google user data. We have no access to it at all, because it never reaches
+                us.</li>
+            <li>We do not use Google user data to develop, improve or train generalized AI or machine-learning models.</li>
+        </ul>
+
+        <h2 id="third-parties">3. Other Google services used by the app</h2>
+        <ul>
+            <li>
+                <strong>Hindi typing (Google Input Tools).</strong> When the <code>A:अ</code> toggle is ON, the word you are
+                typing is sent to Google Input Tools to get Devanagari suggestions. Your whole document is never sent.
+                When the toggle is OFF, nothing is sent.
+            </li>
+            <li>
+                <strong>Voice typing (बोलकर लिखें).</strong> Dictation uses your browser's speech recognition, which in
+                many browsers is provided by Google's speech service. We do not record, receive or store your audio.
+            </li>
+            <li>
+                <strong>Google Fonts.</strong> Fonts are loaded from Google Fonts, which may receive your IP address as part
+                of a normal web request.
+            </li>
+        </ul>
+        <p>These services are governed by <a href="https://policies.google.com/privacy" target="_blank"
+                rel="noopener noreferrer">Google's Privacy Policy</a>.</p>
+
+        <h2 id="sharing">4. Sharing and selling</h2>
+        <p>
+            We do not sell, rent or share your information with anyone. We cannot, because we do not receive it.
+        </p>
+
+        <h2 id="retention-deletion">5. Retention, deletion and revoking access</h2>
+        <ul>
+            <li>
+                <strong>Local documents:</strong> delete any document from the History panel, or clear this site's data in
+                your browser settings to erase everything stored by the app.
+            </li>
+            <li>
+                <strong>Google Drive backups:</strong> delete the "Bihar Police Notebook Backup" folder or its files from
+                your Google Drive at any time.
+            </li>
+            <li>
+                <strong>Disconnect Drive:</strong> use the disconnect option in the History panel. This revokes the access
+                token and removes the stored session from your browser. You can also remove the app's access at any time
+                from your Google Account at
+                <a href="https://myaccount.google.com/permissions" target="_blank"
+                    rel="noopener noreferrer">myaccount.google.com/permissions</a>.
+            </li>
+        </ul>
+        <p>
+            Because your data lives in your browser, it can be lost if you clear browser data, use private browsing, or
+            switch devices. See <a href="/help#data-loss">Data Loss &amp; Backup</a> for how to keep it safe.
+        </p>
+
+        <h2 id="security">6. Security</h2>
+        <p>
+            The app is served over HTTPS. Google Drive access uses Google's standard OAuth 2.0 sign-in; we never see or
+            store your Google password. Since documents are kept on your device, their safety also depends on the
+            security of your device and browser profile, so avoid using the app on shared or public computers for
+            sensitive case material.
+        </p>
+
+        <h2 id="children">7. Children</h2>
+        <p>
+            BP Diary is intended for police officers and other adults. It is not directed at children, and we do not
+            knowingly collect information from them.
+        </p>
+
+        <h2 id="changes">8. Changes to this policy</h2>
+        <p>
+            If this policy changes, we will update the date at the top of this page. Material changes to how Google user
+            data is handled will be reflected here before they take effect.
+        </p>
+
+        <h2 id="contact">9. Contact</h2>
+        <p>
+            Questions or requests about this policy? Open an issue at
+            <a href="https://github.com/arverma/Bihar-Police-Notebook/issues" target="_blank"
+                rel="noopener noreferrer">github.com/arverma/Bihar-Police-Notebook/issues</a>, or see the
+            <a href="/help#developers">developer details</a>. The app is developed by Aman Ranjan Verma and Ayush Kumar.
+        </p>
+
+        <p class="help-credit">
+            <a href="/">Bihar Police Notebook</a>
+            ·
+            <a href="/help">Help</a>
+            ·
+            <a href="https://arverma.dev/" target="_blank" rel="noopener noreferrer">arverma.dev</a>
+        </p>
+    </main>
+</body>
+
+</html>
