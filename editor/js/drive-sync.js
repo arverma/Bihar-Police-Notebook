@@ -31,6 +31,15 @@ const FOLDER_ID_KEY = 'drive.folderId';
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const JSON_MIME = 'application/json';
 
+/**
+ * Escape a value for use inside a single-quoted Google Drive API query literal.
+ * Backslashes must be escaped before single quotes.
+ * @param {unknown} value
+ */
+function escapeDriveQueryValue(value) {
+    return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
 /** @type {Promise<void>} */
 let queueTail = Promise.resolve();
 
@@ -141,7 +150,7 @@ export async function ensureFolder() {
         await clearAllDriveFileIds();
     }
 
-    const safeName = DRIVE_FOLDER_NAME.replace(/'/g, "\\'");
+    const safeName = escapeDriveQueryValue(DRIVE_FOLDER_NAME);
     const existing = await driveList(
         `name='${safeName}' and mimeType='${FOLDER_MIME}' and trashed=false`,
         'files(id,name)',
@@ -188,9 +197,10 @@ function remotePayload(doc) {
  * @param {string} uuid
  */
 async function findFileByUuid(folderId, uuid) {
-    const safe = String(uuid).replace(/'/g, "\\'");
+    const safeFolder = escapeDriveQueryValue(folderId);
+    const safe = escapeDriveQueryValue(uuid);
     const files = await driveList(
-        `'${folderId}' in parents and trashed=false and appProperties has { key='uuid' and value='${safe}' }`,
+        `'${safeFolder}' in parents and trashed=false and appProperties has { key='uuid' and value='${safe}' }`,
         'files(id,name,appProperties)',
     );
     return files[0] || null;
@@ -351,8 +361,9 @@ export async function pullAndMerge() {
         setSyncState('syncing');
         try {
             const folderId = await ensureFolder();
+            const safeFolder = escapeDriveQueryValue(folderId);
             const files = await driveList(
-                `'${folderId}' in parents and trashed=false and mimeType='${JSON_MIME}'`,
+                `'${safeFolder}' in parents and trashed=false and mimeType='${JSON_MIME}'`,
                 'files(id,name,appProperties,modifiedTime)',
             );
 
