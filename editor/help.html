@@ -250,6 +250,42 @@
             border-radius: 4px;
             color: var(--color-text-primary);
         }
+
+        .help-page a.app-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            max-width: 100%;
+            margin: 1.5rem 0 0;
+            padding: 0.7rem 1.25rem;
+            background: var(--brand-primary);
+            color: var(--brand-white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: var(--shadow-light);
+            transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .help-page a.app-cta:hover {
+            color: var(--brand-white);
+            text-decoration: none;
+            filter: brightness(1.08);
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+
+        .help-page a.app-cta:focus-visible {
+            outline: 2px solid var(--brand-primary);
+            outline-offset: 3px;
+            color: var(--brand-white);
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -423,6 +459,7 @@
                 </p>
             </div>
         </details>
+        <p><a class="app-cta" href="/">Open BP Diary</a></p>
         <p class="help-credit">
             <a href="https://arverma.dev/projects/bihar-police-notebook/" target="_blank" rel="noopener noreferrer">Bihar Police Notebook</a>
             ·
