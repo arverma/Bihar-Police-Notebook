@@ -1,5 +1,5 @@
-// Guards PWA installability: <install> and the browser's install UI both require
-// a linked manifest with an `id` and real icon files.
+// Guards PWA installability: the browser's install UI requires a linked manifest
+// with an `id` and real icon files.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -28,8 +28,9 @@ describe('PWA manifest', () => {
         }
     });
 
-    it('is linked from index.html and the install element is present', () => {
+    it('is linked from index.html, and the header has no install button', () => {
         expect(indexHtml).toMatch(/<link rel="manifest" href="manifest\.webmanifest">/);
-        expect(indexHtml).toMatch(/<install><\/install>/);
+        // Install is offered by the browser's own UI (address bar / menu), not in the app header.
+        expect(indexHtml).not.toMatch(/<install[\s>]/);
     });
 });
