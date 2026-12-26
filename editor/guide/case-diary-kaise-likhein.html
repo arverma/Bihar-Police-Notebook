@@ -123,6 +123,47 @@
             color: #004999;
         }
 
+        .guide-page a.guide-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            max-width: 100%;
+            margin: 0.25rem 0 1.5rem;
+            padding: 0.7rem 1.25rem;
+            background: var(--brand-primary);
+            color: var(--brand-white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: var(--shadow-light);
+            transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .guide-page a.guide-cta:hover {
+            color: var(--brand-white);
+            text-decoration: none;
+            filter: brightness(1.08);
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+
+        .guide-page a.guide-cta:focus-visible {
+            outline: 2px solid var(--brand-primary);
+            outline-offset: 3px;
+            color: var(--brand-white);
+            text-decoration: none;
+        }
+
+        .guide-footer a.guide-cta {
+            margin: 0.35rem 0 1rem;
+            font-size: 1rem;
+        }
+
         .guide-note {
             margin: 1.5rem 0;
             padding: 1rem;
@@ -165,6 +206,7 @@
         <a class="guide-back" href="../">← BP Diary पर वापस जाएं</a>
         <h1>बिहार पुलिस केस डायरी हिंदी में कैसे लिखें</h1>
         <p><strong>BP Diary</strong> एक मुफ्त ब्राउज़र टूल है जिससे आप बिहार पुलिस केस डायरी (कांड दैनिकी) और पत्र हिंदी में लिख सकते हैं। A4 प्रिंट, PDF एक्सपोर्ट और लोकल सेविंग की सुविधा के साथ, यह अनुसंधानकर्ताओं के लिए एक सरल और सुरक्षित उपकरण है।</p>
+        <p><a class="guide-cta" href="../">BP Diary में केस डायरी लिखें</a></p>
 
         <h2>कांड दैनिकी क्या है?</h2>
         <p>केस डायरी (कांड दैनिकी) एक दैनिक रिकॉर्ड है जो मामले की जांच करने वाले पुलिस अधिकारी द्वारा बनाया जाता है (BNSS धारा 192)। केस डायरी में अनुसंधान के दौरान की गई कार्रवाई, बयान, जब्ती और जांच की प्रगति का दैनिक विवरण दर्ज किया जाता है।</p>
@@ -231,7 +273,7 @@
 
         <div class="guide-footer">
             <p><strong>आधिकारिक सेवाओं के लिए:</strong> <a href="https://citizenservicesportal.bihar.gov.in/portal/" rel="noopener" target="_blank">CCTNS Citizen Portal</a></p>
-            <p>BP Diary का उपयोग करें: <a href="../">bpdiary.arverma.dev</a></p>
+            <p><a class="guide-cta" href="../">BP Diary में केस डायरी लिखें</a></p>
             <p>
                 <a href="https://arverma.dev/projects/bihar-police-notebook/" rel="noopener" target="_blank">Bihar Police Notebook</a>
                 ·
