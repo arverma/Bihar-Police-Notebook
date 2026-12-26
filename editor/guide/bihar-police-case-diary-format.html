@@ -123,6 +123,47 @@
             color: #004999;
         }
 
+        .guide-page a.guide-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            max-width: 100%;
+            margin: 0.25rem 0 1.5rem;
+            padding: 0.7rem 1.25rem;
+            background: var(--brand-primary);
+            color: var(--brand-white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: var(--shadow-light);
+            transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .guide-page a.guide-cta:hover {
+            color: var(--brand-white);
+            text-decoration: none;
+            filter: brightness(1.08);
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+
+        .guide-page a.guide-cta:focus-visible {
+            outline: 2px solid var(--brand-primary);
+            outline-offset: 3px;
+            color: var(--brand-white);
+            text-decoration: none;
+        }
+
+        .guide-footer a.guide-cta {
+            margin: 0.35rem 0 1rem;
+            font-size: 1rem;
+        }
+
         .guide-note {
             margin: 1.5rem 0;
             padding: 1rem;
@@ -165,6 +206,7 @@
         <a class="guide-back" href="../">← Back to BP Diary</a>
         <h1>Bihar Police case diary format and how to write one</h1>
         <p><strong>BP Diary</strong> is a free browser tool that helps you write Bihar Police case diaries (also called kand dainiki or केस डायरी) and official letters in Hindi. This guide explains what goes into a case diary, how the format works, and how to use BP Diary to write one.</p>
+        <p><a class="guide-cta" href="../">Open BP Diary and start writing</a></p>
 
         <div class="guide-note">
             <strong>Note:</strong> This is not an official Bihar Police resource. BP Diary is an independent tool built to help investigating officers. For official work, use the <a href="https://citizenservicesportal.bihar.gov.in/portal/" rel="noopener" target="_blank">CCTNS portal</a>.
@@ -238,7 +280,7 @@
 
         <div class="guide-footer">
             <p><strong>For official services:</strong> <a href="https://citizenservicesportal.bihar.gov.in/portal/" rel="noopener" target="_blank">CCTNS Citizen Portal</a></p>
-            <p>Start using BP Diary: <a href="../">bpdiary.arverma.dev</a></p>
+            <p><a class="guide-cta" href="../">Open BP Diary and start writing</a></p>
             <p>
                 <a href="https://arverma.dev/projects/bihar-police-notebook/" rel="noopener" target="_blank">Bihar Police Notebook</a>
                 ·
