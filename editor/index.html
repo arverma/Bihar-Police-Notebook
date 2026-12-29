@@ -120,6 +120,59 @@
     <link rel="stylesheet" href="css/page-preview.css">
     <link rel="stylesheet" href="css/overlays-responsive.css">
     <link rel="stylesheet" href="css/doc-editor.css">
+    <!-- Parallel-fetch the cold-start ES module graph so TipTap + diary page
+         views are not blocked by a deep import waterfall. Fonts/CSS unchanged. -->
+    <link rel="modulepreload" href="js/main.js">
+    <link rel="modulepreload" href="vendor/tiptap/tiptap.esm.js">
+    <link rel="modulepreload" href="js/diary-sheet.js">
+    <link rel="modulepreload" href="js/letter-sheet.js">
+    <link rel="modulepreload" href="js/editor/doc-sheet.js">
+    <link rel="modulepreload" href="js/editor/mount.js">
+    <link rel="modulepreload" href="js/editor/tiptap.js">
+    <link rel="modulepreload" href="js/editor/page-views.js">
+    <link rel="modulepreload" href="js/editor/schema.js">
+    <link rel="modulepreload" href="js/editor/structure.js">
+    <link rel="modulepreload" href="js/editor/pager/plugin.js">
+    <link rel="modulepreload" href="js/editor/pager/ops.js">
+    <link rel="modulepreload" href="js/editor/pager/measure.js">
+    <link rel="modulepreload" href="js/editor/templates.js">
+    <link rel="modulepreload" href="js/document-store.js">
+    <link rel="modulepreload" href="js/dictation-ui.js">
+    <link rel="modulepreload" href="js/drive-auth.js">
+    <link rel="modulepreload" href="js/drive-sync.js">
+    <link rel="modulepreload" href="js/editor/doc-format.js">
+    <link rel="modulepreload" href="js/editor/keyboard-dock.js">
+    <link rel="modulepreload" href="js/editor/table-controls.js">
+    <link rel="modulepreload" href="js/editor/test-hooks.js">
+    <link rel="modulepreload" href="js/editor/toolbar.js">
+    <link rel="modulepreload" href="js/export/docx-export.js">
+    <link rel="modulepreload" href="js/export/router.js">
+    <link rel="modulepreload" href="js/history-search.js">
+    <link rel="modulepreload" href="js/layout.js">
+    <link rel="modulepreload" href="js/page-scale.js">
+    <link rel="modulepreload" href="js/popmenu.js">
+    <link rel="modulepreload" href="js/punctuation.js">
+    <link rel="modulepreload" href="js/startup-document.js">
+    <link rel="modulepreload" href="js/toast.js">
+    <link rel="modulepreload" href="js/translit.js">
+    <link rel="modulepreload" href="js/trash-panel.js">
+    <link rel="modulepreload" href="js/unsupported-docs.js">
+    <link rel="modulepreload" href="js/word-boundaries.js">
+    <link rel="modulepreload" href="js/dictation.js">
+    <link rel="modulepreload" href="js/drive-config.js">
+    <link rel="modulepreload" href="js/drive-format.js">
+    <link rel="modulepreload" href="js/editor/block-spec.js">
+    <link rel="modulepreload" href="js/editor/diary-geometry.js">
+    <link rel="modulepreload" href="js/editor/images.js">
+    <link rel="modulepreload" href="js/editor/pager/layout.js">
+    <link rel="modulepreload" href="js/editor/tables.js">
+    <link rel="modulepreload" href="js/export/print-document.js">
+    <link rel="modulepreload" href="js/export/raster-pdf.js">
+    <link rel="modulepreload" href="js/icon.js">
+    <link rel="modulepreload" href="js/prefs.js">
+    <link rel="modulepreload" href="js/editor/image-file.js">
+    <link rel="modulepreload" href="js/editor/insert-block.js">
+    <link rel="modulepreload" href="js/editor/text-field.js">
 </head>
 
 <body class="app-shell">
