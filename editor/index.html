@@ -560,6 +560,33 @@
             <button type="button" class="unsupported-dialog-danger has-icon" data-action="delete"><i class="fas fa-trash" aria-hidden="true"></i><span>Delete document</span></button>
         </div>
     </dialog>
+    <!-- Paint a blank diary page before the ES module graph finishes so
+         th.left-column can be LCP without waiting on TipTap. The editor
+         removes [data-bp-boot-shell] on mount. Letter-last visits hide the
+         diary shell immediately to avoid a diary→letter flash. -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('lastActiveDocType') === 'letter') {
+                    var letter = document.querySelector('.editor-letter');
+                    var diary = document.querySelector('.editor-diary');
+                    if (letter) letter.style.display = '';
+                    if (diary) diary.style.display = 'none';
+                    return;
+                }
+            } catch (_) { /* private mode / blocked storage */ }
+
+            var tpl = document.getElementById('diaryPageTemplate');
+            var host = document.getElementById('diaryPages');
+            if (!(tpl instanceof HTMLTemplateElement) || !host) return;
+            var page = tpl.content.cloneNode(true).querySelector('.diary-page');
+            if (!page) return;
+            page.classList.add('bp-page');
+            page.setAttribute('data-bp-boot-shell', '');
+            page.setAttribute('inert', '');
+            host.appendChild(page);
+        })();
+    </script>
     <script type="module" src="js/main.js"></script>
 </body>
 
