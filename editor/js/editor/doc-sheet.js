@@ -34,6 +34,10 @@ export function createDocSheet(container, template, hooks = {}) {
     let lastCaretPage = 0;
     let lastPageCount = 1;
 
+    // Drop the HTML-first diary boot shell before TipTap mounts so we do not
+    // keep a duplicate page beside the live editor.
+    container.querySelectorAll('[data-bp-boot-shell]').forEach((el) => el.remove());
+
     const editor = createDocEditor({
         element: container,
         template,
