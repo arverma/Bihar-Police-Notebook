@@ -13,7 +13,7 @@
 
 import { applyVoiceEdits } from '../dictation.js';
 import { MODEL_PACK, RUNTIME_FILES } from './config.js';
-import { loadModel, fetchRuntimeFile, gunzip } from './model-store.js';
+import { loadModel, fetchRuntimeFile, fetchAppScript, gunzip } from './model-store.js';
 import { wordsToText, partialToText, hindiPunctuation } from './words.js';
 
 const IDLE_STOP_MS = 2 * 60 * 1000;
@@ -132,9 +132,17 @@ export function createTinyAsrEngine(callbacks = {}) {
                 fetchRuntimeFile(RUNTIME_FILES.vad).then(gunzip),
                 fetchRuntimeFile(RUNTIME_FILES.para).then(gunzip).catch(() => null),
             ]);
-            const w = new Worker(new URL('./worker.js', import.meta.url));
+            // Through a Blob URL (source cached for offline use); WebKit needs the URL to
+            // outlive the constructor, so it is revoked once the worker has answered.
+            const workerSrc = await fetchAppScript(new URL('./worker.js', import.meta.url).href);
+            const workerUrl = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+            const w = new Worker(workerUrl);
             worker = w;
-            w.onmessage = onWorkerMessage;
+            w.onmessage = (ev) => {
+                URL.revokeObjectURL(workerUrl);
+                w.onmessage = onWorkerMessage;
+                onWorkerMessage(ev);
+            };
             w.onerror = (e) => {
                 e.preventDefault?.();
                 failWaiters(new Error(e.message || 'worker failed'));
@@ -230,7 +238,13 @@ export function createTinyAsrEngine(callbacks = {}) {
         });
         const ctx = new AudioContext();
         try {
-            await ctx.audioWorklet.addModule(new URL('./mic-worklet.js', import.meta.url).href);
+            const workletSrc = await fetchAppScript(new URL('./mic-worklet.js', import.meta.url).href);
+            const workletUrl = URL.createObjectURL(new Blob([workletSrc], { type: 'text/javascript' }));
+            try {
+                await ctx.audioWorklet.addModule(workletUrl);
+            } finally {
+                URL.revokeObjectURL(workletUrl);
+            }
             const src = ctx.createMediaStreamSource(stream);
             const node = new AudioWorkletNode(ctx, 'tinyasr-mic');
             node.port.onmessage = (ev) => onChunk(ev.data);
