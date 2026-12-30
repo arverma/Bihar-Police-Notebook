@@ -3,16 +3,11 @@
  * No DOM. Emits state via callbacks.
  */
 
-import {
-    getPref,
-    setPref,
-    DICTATION_LANG_KEY,
-    cloudConsentKey,
-} from './prefs.js';
+import { getPref, setPref, cloudConsentKey } from './prefs.js';
 
+/** Dictation is Hindi-only: the app is for Hindi case diaries. */
 export const LANGS = Object.freeze({
     HI: 'hi-IN',
-    EN: 'en-IN',
 });
 
 export const DEFAULT_LANG = LANGS.HI;
@@ -20,7 +15,7 @@ export const DEFAULT_LANG = LANGS.HI;
 /** @typedef {'idle'|'listening'|'paused'|'needs-consent'|'error'} DictationStatus */
 
 /**
- * Spoken punctuation → glyph (matched as whole phrases, case-insensitive for English).
+ * Spoken punctuation → glyph (matched as whole phrases).
  * Longer phrases first.
  */
 const PUNCT_PHRASES = [
@@ -29,11 +24,6 @@ const PUNCT_PHRASES = [
     ['पूर्ण विराम', '।'],
     ['अल्पविराम', ','],
     ['प्रश्न चिह्न', '?'],
-    ['new paragraph', '\n\n'],
-    ['new line', '\n'],
-    ['full stop', '।'],
-    ['question mark', '?'],
-    ['comma', ','],
 ];
 
 /**
@@ -217,10 +207,7 @@ export function createDictationEngine(callbacks = {}) {
     let audioCtx = null;
     let analyser = null;
     let levelRaf = 0;
-    let currentLang = /** @type {string} */ (getPref(DICTATION_LANG_KEY, DEFAULT_LANG) || DEFAULT_LANG);
-    if (currentLang !== LANGS.HI && currentLang !== LANGS.EN) {
-        currentLang = DEFAULT_LANG;
-    }
+    const currentLang = DEFAULT_LANG;
     let onDevice = false;
     let restartTimer = null;
     let idleTimer = null;
@@ -580,50 +567,6 @@ export function createDictationEngine(callbacks = {}) {
     }
 
     /**
-     * Switch language; if listening, restart recognition in place.
-     * @param {string} lang
-     */
-    async function setLanguage(lang) {
-        if (lang !== LANGS.HI && lang !== LANGS.EN) return;
-        currentLang = lang;
-        setPref(DICTATION_LANG_KEY, lang);
-        if (!sessionActive) return;
-
-        if (status === 'paused') {
-            // Will pick up new lang on resume
-            onDevice = await resolveOnDevicePreference(currentLang);
-            callbacks.onMode?.(onDevice);
-            return;
-        }
-
-        if (status === 'listening') {
-            const preferLocal = true;
-            onDevice = await resolveOnDevicePreference(currentLang);
-            if (!onDevice && !hasCloudConsent(currentLang)) {
-                destroyRecognition();
-                stopLevelLoop();
-                emitStatus('needs-consent', { lang: currentLang });
-                callbacks.onNeedsConsent?.(currentLang);
-                return;
-            }
-            destroyRecognition();
-            callbacks.onMode?.(onDevice);
-            try {
-                recognition = createRecognition(currentLang, onDevice);
-                recognition.start();
-                if (mediaStream) startLevelLoop(mediaStream);
-                bumpIdleWatch();
-                emitStatus('listening');
-            } catch {
-                sessionActive = false;
-                stopMicStream();
-                emitStatus('error', { code: 'start-failed' });
-            }
-            void preferLocal;
-        }
-    }
-
-    /**
      * After user grants cloud consent, continue listening with cloud.
      */
     async function continueWithCloud() {
@@ -642,7 +585,6 @@ export function createDictationEngine(callbacks = {}) {
         resume,
         stop,
         toggle,
-        setLanguage,
         continueWithCloud,
     };
 }

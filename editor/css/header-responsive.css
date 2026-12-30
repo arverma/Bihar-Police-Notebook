@@ -275,7 +275,7 @@
         scroll-padding-bottom: 64px;
     }
 
-    .header-content > .format-toolbar button:not(.dictation-lang):not(.dictation-end):not(.dictation-mic) {
+    .header-content > .format-toolbar button:not(.dictation-end):not(.dictation-mic) {
         flex: 0 0 var(--dock-key-w);
         width: var(--dock-key-w);
         height: var(--dock-key-h);
@@ -287,8 +287,8 @@
     }
 
     /* A key held down / a formatting that is on: filled like a pressed key. */
-    .header-content > .format-toolbar button:not(.dictation-lang):not(.dictation-end):not(.dictation-mic):active,
-    .header-content > .format-toolbar button:not(.dictation-lang):not(.dictation-end):not(.dictation-mic).is-active {
+    .header-content > .format-toolbar button:not(.dictation-end):not(.dictation-mic):active,
+    .header-content > .format-toolbar button:not(.dictation-end):not(.dictation-mic).is-active {
         background: rgba(26, 54, 93, 0.16);
         color: var(--brand-primary);
         box-shadow: none;

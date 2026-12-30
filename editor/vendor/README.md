@@ -28,3 +28,13 @@ Pinned browser UMD builds used only by the iOS/iPadOS export path
 | `jspdf.umd.min.js` | [jsPDF](https://github.com/parallax/jsPDF) | 2.5.2 |
 
 Loaded lazily on first raster-PDF export via classic `<script>` tags (same pattern as Drive GIS).
+
+## Offline speech recognition
+
+| File | Source | Version |
+|------|--------|---------|
+| `tinyasr/*.wasm`, `silero_vad.onnx.gz`, `tinypar.tpar.gz` | [TinyASR](https://github.com/dkaraush/tinyasr) (Apache-2.0) | commit pinned in `tinyasr/NOTICE.md` |
+
+The language models (~30 MB each) are downloaded by the browser on first use and cached;
+they are deliberately not committed. See `tinyasr/NOTICE.md` and `docs/components/dictation.md`.
+

@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://bpdiary.arverma.dev", "https://bpdiary-test.arverma.dev", "http://localhost:8080", "http://127.0.0.1:8080"],
+        "methods": ["GET", "HEAD"],
+        "headers": ["*"]
+      },
+      "exposeHeaders": ["Content-Length"],
+      "maxAgeSeconds": 86400
+    }
+  ]
+}
