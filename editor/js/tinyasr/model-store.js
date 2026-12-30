@@ -179,3 +179,36 @@ export async function fetchRuntimeFile(url) {
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
     return res.arrayBuffer();
 }
+
+/**
+ * One of our own scripts (worker, audio worklet), network-first so a new release is
+ * picked up at once, with the last good copy as the offline fallback. Returns the
+ * source text; callers load it through a Blob URL.
+ * @param {string} url
+ * @returns {Promise<string>}
+ */
+export async function fetchAppScript(url) {
+    try {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        if (hasCacheStorage()) {
+            try {
+                await (await caches.open(CACHE_NAME)).put(url, res.clone());
+            } catch {
+                /* quota / private mode: just no offline copy */
+            }
+        }
+        return await res.text();
+    } catch (err) {
+        if (hasCacheStorage()) {
+            try {
+                const hit = await (await caches.open(CACHE_NAME)).match(url);
+                if (hit) return await hit.text();
+            } catch {
+                /* fall through */
+            }
+        }
+        throw err;
+    }
+}
+

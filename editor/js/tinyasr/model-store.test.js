@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { loadModel, isModelCached, deleteModel, gunzip } from './model-store.js';
+import { loadModel, isModelCached, deleteModel, gunzip, fetchAppScript } from './model-store.js';
 
 const plain = new TextEncoder().encode('pretend this is a 40 MB speech model');
 const sha = createHash('sha256').update(plain).digest('hex');
@@ -118,5 +118,28 @@ describe('gunzip', () => {
     it('unpacks gzip and passes plain bytes through', async () => {
         expect(Buffer.from(await gunzip(toArrayBuffer(gz))).equals(Buffer.from(plain))).toBe(true);
         expect(Buffer.from(await gunzip(toArrayBuffer(plain))).equals(Buffer.from(plain))).toBe(true);
+    });
+});
+
+describe('fetchAppScript', () => {
+    it('is network-first, and falls back to the last good copy when offline', async () => {
+        const fetchMock = vi.fn(async () => respond('v1 source'));
+        vi.stubGlobal('fetch', fetchMock);
+        expect(await fetchAppScript('https://app.test/worker.js')).toBe('v1 source');
+
+        fetchMock.mockImplementation(async () => respond('v2 source'));
+        expect(await fetchAppScript('https://app.test/worker.js')).toBe('v2 source'); // new release wins
+
+        fetchMock.mockImplementation(async () => {
+            throw new TypeError('Failed to fetch');
+        });
+        expect(await fetchAppScript('https://app.test/worker.js')).toBe('v2 source'); // offline
+    });
+
+    it('throws when offline and nothing was ever cached', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => {
+            throw new TypeError('Failed to fetch');
+        }));
+        await expect(fetchAppScript('https://app.test/never.js')).rejects.toThrow();
     });
 });
