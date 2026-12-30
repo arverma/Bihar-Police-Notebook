@@ -1252,7 +1252,6 @@ span.diary-dotted-flow:focus {
     display: none !important;
 }
 
-.format-toolbar .dictation-lang,
 .format-toolbar .dictation-end {
     flex: 0 0 auto;
     appearance: none;
@@ -1267,16 +1266,6 @@ span.diary-dotted-flow:focus {
     transition: background 0.12s ease;
 }
 
-.format-toolbar .dictation-lang {
-    width: auto;
-    min-width: 36px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-family: 'Noto Sans Devanagari', 'Roboto', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-}
-
 .format-toolbar .dictation-end {
     width: 28px;
     padding: 0;
@@ -1289,7 +1278,6 @@ span.diary-dotted-flow:focus {
     display: none !important;
 }
 
-.format-toolbar .dictation-lang:hover,
 .format-toolbar .dictation-end:hover {
     background: var(--color-hover-brand);
 }
@@ -1383,7 +1371,6 @@ span.diary-dotted-flow:focus {
     .dictation-fab.is-listening .dictation-level {
         animation: none;
     }
-    .format-toolbar .dictation-lang,
     .format-toolbar .dictation-end,
     .format-toolbar .dictation-mic {
         transition: none;
@@ -1534,6 +1521,20 @@ span.diary-dotted-flow:focus {
     color: var(--brand-primary);
 }
 
+.dictation-sheet-copy kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--color-border-medium);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--brand-white);
+    color: var(--brand-primary);
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.9em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .dictation-progress {
     height: 6px;
     border-radius: 999px;
@@ -1550,6 +1551,12 @@ span.diary-dotted-flow:focus {
     animation: dictation-indeterminate 1.2s ease-in-out infinite;
 }
 
+/* Real progress (voice-model download): fills left to right instead of sweeping. */
+.dictation-progress-bar.is-determinate {
+    animation: none;
+    transition: width 0.2s linear;
+}
+
 @keyframes dictation-indeterminate {
     0% {
         transform: translateX(-120%);
@@ -1560,7 +1567,7 @@ span.diary-dotted-flow:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dictation-progress-bar {
+    .dictation-progress-bar:not(.is-determinate) {
         animation: none;
         width: 100%;
         opacity: 0.6;
