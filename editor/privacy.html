@@ -391,8 +391,11 @@
                 When the toggle is OFF, nothing is sent.
             </li>
             <li>
-                <strong>Voice typing (बोलकर लिखें).</strong> Dictation uses your browser's speech recognition, which in
-                many browsers is provided by Google's speech service. We do not record, receive or store your audio.
+                <strong>Voice typing (बोलकर लिखें).</strong> In supported browsers, dictation runs entirely on your device
+                using an open-source speech model (TinyASR). The first time you use it, the model (about 30 MB) is
+                downloaded once (from our own storage on Cloudflare, with Hugging Face as a backup) and saved in your browser; your audio is never sent anywhere. In
+                other browsers, dictation uses your browser's own speech recognition, which in many browsers is
+                provided by Google's speech service. We do not record, receive or store your audio.
             </li>
             <li>
                 <strong>Google Fonts.</strong> Fonts are loaded from Google Fonts, which may receive your IP address as part

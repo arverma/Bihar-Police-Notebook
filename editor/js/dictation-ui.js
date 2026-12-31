@@ -3,22 +3,25 @@
  */
 
 import { MOBILE_QUERY } from './layout.js';
-import {
-    getPref,
-    setPref,
-    DICTATION_ONBOARDED_KEY,
-    DICTATION_LANG_KEY,
-} from './prefs.js';
+import { getPref, setPref, DICTATION_ONBOARDED_KEY } from './prefs.js';
 import {
     isDictationSupported,
     createDictationEngine,
     probePackAvailability,
     installLanguagePack,
     hasCloudConsent,
-    LANGS,
     DEFAULT_LANG,
     queryMicPermission,
 } from './dictation.js';
+import {
+    createOptionShortcut,
+    isTriggerKey,
+    isBareTrigger,
+    shortcutLabel,
+} from './dictation-shortcut.js';
+import { createTinyAsrEngine, isTinyAsrSupported } from './tinyasr/engine.js';
+import { MODEL_PACK } from './tinyasr/config.js';
+import { isModelCached } from './tinyasr/model-store.js';
 
 /**
  * @typedef {object} DictationUiHooks
@@ -32,7 +35,10 @@ import {
  * @returns {{ engine: ReturnType<typeof createDictationEngine>, stop: () => void } | null}
  */
 export function initDictation(hooks) {
-    if (!isDictationSupported()) {
+    // Offline TinyASR where the browser can run it; the browser's own recogniser otherwise
+    // (or when the user pinned it with localStorage bpnt.dictation.engine = "browser").
+    const useTiny = isTinyAsrSupported() && getPref('dictation.engine', 'tinyasr') !== 'browser';
+    if (!useTiny && !isDictationSupported()) {
         return null;
     }
 
@@ -44,7 +50,6 @@ export function initDictation(hooks) {
     }
 
     const micBtn = root.querySelector('.dictation-mic');
-    const langChip = root.querySelector('.dictation-lang');
     const endBtn = root.querySelector('.dictation-end');
     const modeDot = root.querySelector('.dictation-mode');
     const interimEl = document.getElementById('dictationInterim');
@@ -53,26 +58,38 @@ export function initDictation(hooks) {
     const sheetBody = sheet.querySelector('.dictation-sheet-body');
     const sheetClose = sheet.querySelector('.dictation-sheet-close');
 
-    let currentLang = /** @type {string} */ (getPref(DICTATION_LANG_KEY, DEFAULT_LANG) || DEFAULT_LANG);
-    if (currentLang !== LANGS.HI && currentLang !== LANGS.EN) currentLang = DEFAULT_LANG;
+    // Dictation is Hindi-only.
+    const currentLang = DEFAULT_LANG;
+    const shortcut = shortcutLabel();
 
     /** @type {ReturnType<typeof createDictationEngine>} */
-    const engine = createDictationEngine({
+    /** Receives model-download progress while the one-time download runs. */
+    let progressSink = null;
+
+    const makeEngine = useTiny ? createTinyAsrEngine : createDictationEngine;
+    const engine = makeEngine({
         onStatus(status) {
             updateFabState(status);
             if (status === 'needs-consent') {
                 showCloudConsent(engine.getLang());
             }
+            if (status === 'loading') {
+                showInterim('मॉडल तैयार हो रहा है… · Preparing voice model…');
+            } else if (status === 'listening') {
+                showInterim('');
+            }
+        },
+        onProgress({ lang, loaded, total, source }) {
+            progressSink?.(loaded, total, lang);
+            if (source === 'cache' || engine.getStatus() !== 'loading') return;
+            const pct = total ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+            const mb = (n) => (n / 1e6).toFixed(0);
+            showInterim(
+                `आवाज़ मॉडल डाउनलोड हो रहा है (सिर्फ़ एक बार) · ${pct}% (${mb(loaded)}/${mb(total)} MB)`
+            );
         },
         onInterim(text) {
-            if (!interimEl) return;
-            if (text) {
-                interimEl.textContent = text;
-                interimEl.hidden = false;
-            } else {
-                interimEl.textContent = '';
-                interimEl.hidden = true;
-            }
+            showInterim(text);
         },
         onFinal(text) {
             if (!text) return;
@@ -84,7 +101,7 @@ export function initDictation(hooks) {
             modeDot.dataset.mode = onDevice ? 'device' : 'cloud';
             modeDot.title = onDevice
                 ? 'On-device recognition (offline)'
-                : 'Online recognition (Google)';
+                : 'Online recognition (browser speech service)';
             modeDot.setAttribute('aria-label', modeDot.title);
         },
         onLevel(level) {
@@ -97,7 +114,11 @@ export function initDictation(hooks) {
             if (code === 'not-allowed' || code === 'service-not-allowed') {
                 showDeniedSheet();
             } else if (code === 'unsupported') {
-                hooks.notify?.('Voice dictation needs Chrome.');
+                hooks.notify?.('Voice dictation is not supported in this browser.');
+            } else if (code === 'model-load-failed') {
+                hooks.notify?.(
+                    'Could not download the voice model. Check your internet connection and try again.'
+                );
             } else if (code !== 'aborted' && code !== 'no-speech') {
                 hooks.notify?.('Dictation error. Try again.');
             }
@@ -107,8 +128,17 @@ export function initDictation(hooks) {
         },
     });
 
-    // Sync initial lang into engine
-    void engine.setLanguage(currentLang);
+    /** @param {string} text */
+    function showInterim(text) {
+        if (!interimEl) return;
+        if (text) {
+            interimEl.textContent = text;
+            interimEl.hidden = false;
+        } else {
+            interimEl.textContent = '';
+            interimEl.hidden = true;
+        }
+    }
 
     const mobileMq = window.matchMedia(MOBILE_QUERY);
 
@@ -136,20 +166,12 @@ export function initDictation(hooks) {
         mobileMq.addListener(syncFabVisibility);
     }
 
-    updateLangChip();
     updateFabState('idle');
 
     micBtn?.addEventListener('click', (e) => {
         e.preventDefault();
         void handleMicTap();
     });
-
-    langChip?.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        void toggleLanguage();
-    });
-    langChip?.addEventListener('pointerdown', (e) => e.preventDefault());
 
     endBtn?.addEventListener('click', (e) => {
         e.preventDefault();
@@ -167,8 +189,26 @@ export function initDictation(hooks) {
         void e;
     });
 
+    // Hold Option/Alt to talk, double-tap for hands-free: see dictation-shortcut.js.
+    const optionKey = createOptionShortcut({
+        isActive: () => engine.isSessionActive(),
+        start: () => handleMicTap(),
+        stop: () => engine.stop(),
+    });
+
     document.addEventListener('keydown', (e) => {
         if (isMobileUi()) return;
+        if (isTriggerKey(e)) {
+            if (isBareTrigger(e)) {
+                if (!e.repeat) optionKey.press();
+                else if (optionKey.isDown()) e.preventDefault();
+            } else {
+                optionKey.otherKey(); // Alt together with Ctrl/⌘/Shift: a chord, not ours
+            }
+            return;
+        }
+        // Any other key while Option/Alt is down means Option+key (accents, Alt+Tab…).
+        if (optionKey.isDown()) optionKey.otherKey();
         const meta = e.metaKey || e.ctrlKey;
         if (meta && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
             e.preventDefault();
@@ -181,6 +221,14 @@ export function initDictation(hooks) {
             engine.stop();
         }
     }, true);
+
+    document.addEventListener('keyup', (e) => {
+        if (!isTriggerKey(e) || !optionKey.isDown()) return;
+        // Stop Windows/Linux browsers from focusing their menu bar when Alt is let go.
+        e.preventDefault();
+        optionKey.release();
+    }, true);
+    window.addEventListener('blur', () => optionKey.release());
 
     async function handleMicTap() {
         if (isMobileUi()) return;
@@ -203,45 +251,20 @@ export function initDictation(hooks) {
         }
     }
 
-    async function toggleLanguage() {
-        const next = currentLang === LANGS.HI ? LANGS.EN : LANGS.HI;
-        // First time switching to en-IN: ensure pack / consent
-        if (next === LANGS.EN && !getPref('dictation.enPackChecked', false)) {
-            const ready = await ensureLangReady(LANGS.EN);
-            setPref('dictation.enPackChecked', true);
-            if (!ready) {
-                // User declined cloud and pack unavailable — stay on Hindi
-                return;
-            }
-        }
-        currentLang = next;
-        setPref(DICTATION_LANG_KEY, currentLang);
-        updateLangChip();
-        await engine.setLanguage(currentLang);
-        if (engine.getStatus() === 'needs-consent') {
-            showCloudConsent(currentLang);
-        }
-    }
-
-    function updateLangChip() {
-        if (!langChip) return;
-        langChip.textContent = currentLang === LANGS.HI ? 'हिं' : 'EN';
-        const label = currentLang === LANGS.HI
-            ? 'Switch to English'
-            : 'Switch to Hindi';
-        langChip.setAttribute('aria-label', label);
-        langChip.title = label;
-    }
-
     /**
      * @param {string} status
      */
     function updateFabState(status) {
         root.dataset.status = status;
-        const active = status === 'listening' || status === 'paused' || status === 'needs-consent';
+        const active =
+            status === 'listening' ||
+            status === 'paused' ||
+            status === 'needs-consent' ||
+            status === 'loading';
         root.classList.toggle('is-active', active);
         root.classList.toggle('is-listening', status === 'listening');
         root.classList.toggle('is-paused', status === 'paused');
+        root.classList.toggle('is-loading', status === 'loading');
 
         const icon = micBtn?.querySelector('i');
         if (icon) {
@@ -250,7 +273,9 @@ export function initDictation(hooks) {
                     ? 'fas fa-pause'
                     : status === 'paused'
                         ? 'fas fa-play'
-                        : 'fas fa-microphone';
+                        : status === 'loading'
+                            ? 'fas fa-spinner fa-spin'
+                            : 'fas fa-microphone';
         }
         if (micBtn) {
             const label =
@@ -258,7 +283,9 @@ export function initDictation(hooks) {
                     ? 'Pause dictation'
                     : status === 'paused'
                         ? 'Resume dictation'
-                        : 'Start dictation (Ctrl+Shift+D)';
+                        : status === 'loading'
+                            ? 'Cancel voice model download'
+                            : `Start dictation — hold ${shortcut} to talk, double-tap for hands-free`;
             micBtn.setAttribute('aria-label', label);
             micBtn.title = label;
         }
@@ -313,53 +340,33 @@ export function initDictation(hooks) {
     }
 
     /**
-     * Ensure pack or cloud consent for a language (used when switching to EN).
-     * @param {string} lang
-     */
-    async function ensureLangReady(lang) {
-        const mic = await queryMicPermission();
-        if (mic === 'denied') {
-            showDeniedSheet();
-            return false;
-        }
-        if (mic !== 'granted') {
-            const granted = await engine.requestMic();
-            if (granted !== 'granted') {
-                showDeniedSheet();
-                return false;
-            }
-        }
-
-        const avail = await probePackAvailability(lang);
-        if (avail === 'available') return true;
-        if (avail === 'downloadable' || avail === 'downloading') {
-            const installed = await runPackDownload(lang);
-            if (installed) return true;
-        }
-        if (hasCloudConsent(lang)) return true;
-        return new Promise((resolve) => {
-            renderCloudConsent(lang, resolve);
-            if (!sheet.open) sheet.showModal();
-        });
-    }
-
-    /**
      * @param {string} lang
      * @param {(ok: boolean) => void} done
      */
     function renderSheetIntro(lang, done) {
         if (!sheetBody) return;
-        const langLabel = lang === LANGS.HI ? 'हिंदी' : 'English (India)';
+        const langLabel = 'हिंदी';
         sheetBody.innerHTML = `
             <div class="dictation-sheet-icon" aria-hidden="true"><i class="fas fa-microphone"></i></div>
             <h2 class="dictation-sheet-title">बोलकर लिखें</h2>
             <p class="dictation-sheet-sub">Voice dictation</p>
             <p class="dictation-sheet-copy">
                 बोलें, और पाठ दस्तावेज़ में लिख जाएगा।
-                जहाँ संभव हो, आवाज़ आपके कंप्यूटर पर ही पहचानी जाती है — ऑफ़लाइन।
+                ${useTiny
+                    ? 'आपकी आवाज़ आपके कंप्यूटर पर ही पहचानी जाती है — कहीं भेजी नहीं जाती, इंटरनेट के बिना भी चलती है।'
+                    : 'जहाँ संभव हो, आवाज़ आपके कंप्यूटर पर ही पहचानी जाती है — ऑफ़लाइन।'}
             </p>
             <p class="dictation-sheet-copy muted">
-                Speak, and text appears in your document. Prefer on-device recognition (${langLabel}) when available.
+                ${useTiny
+                    ? `Speak, and text appears as you talk. Recognition (${langLabel}) runs fully on this device; a one-time voice model download (about 30 MB) is saved for next time.`
+                    : `Speak, and text appears in your document. Prefer on-device recognition (${langLabel}) when available.`}
+            </p>
+            <p class="dictation-sheet-copy">
+                <strong>शॉर्टकट:</strong> <kbd>${shortcut}</kbd> दबाए रखकर बोलें, छोड़ते ही रुक जाएगा।
+                दो बार जल्दी दबाने पर लगातार सुनता रहेगा।
+            </p>
+            <p class="dictation-sheet-copy muted">
+                Shortcut: hold <kbd>${shortcut}</kbd> to talk, release to stop. Double-tap it to keep listening.
             </p>
             <div class="dictation-sheet-actions">
                 <button type="button" class="dictation-sheet-primary" data-action="allow-mic"
@@ -393,6 +400,10 @@ export function initDictation(hooks) {
      * @param {(ok: boolean) => void} done
      */
     async function continueAfterMic(lang, done) {
+        if (useTiny) {
+            await downloadTinyModel(lang, done);
+            return;
+        }
         const avail = await probePackAvailability(lang);
         if (avail === 'available') {
             sheet.close();
@@ -430,6 +441,95 @@ export function initDictation(hooks) {
     }
 
     /**
+     * One-time TinyASR model download with a real progress bar. Cached models skip it.
+     * @param {string} lang
+     * @param {(ok: boolean) => void} done
+     */
+    async function downloadTinyModel(lang, done) {
+        const pack = MODEL_PACK;
+        if (await isModelCached(pack)) {
+            sheet.close();
+            done(true);
+            return;
+        }
+        renderTinyProgress(pack);
+        const bar = sheetBody?.querySelector('.dictation-progress-bar');
+        const label = sheetBody?.querySelector('[data-role="progress-label"]');
+        const track = sheetBody?.querySelector('.dictation-progress');
+        progressSink = (loaded, total) => {
+            const pct = total ? Math.min(100, (loaded / total) * 100) : 0;
+            if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+            if (track) track.setAttribute('aria-valuenow', String(Math.round(pct)));
+            if (label) {
+                label.textContent = `${Math.round(pct)}% · ${(loaded / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`;
+            }
+        };
+        try {
+            await engine.prefetch(lang);
+            progressSink = null;
+            sheet.close();
+            done(true);
+        } catch (err) {
+            progressSink = null;
+            console.error('[dictation] model download failed', err);
+            renderTinyDownloadFailed(lang, done);
+        }
+    }
+
+    /** @param {{label: string, bytes: number}} pack */
+    function renderTinyProgress(pack) {
+        if (!sheetBody) return;
+        const mb = Math.round(pack.bytes / 1e6);
+        sheetBody.innerHTML = `
+            <div class="dictation-sheet-icon" aria-hidden="true"><i class="fas fa-download"></i></div>
+            <h2 class="dictation-sheet-title">${pack.label} आवाज़ मॉडल</h2>
+            <p class="dictation-sheet-sub">Downloading voice model · one time only</p>
+            <p class="dictation-sheet-copy">
+                लगभग ${mb} MB, सिर्फ़ एक बार। इसके बाद यह आपके कंप्यूटर पर सहेजा रहेगा और
+                इंटरनेट के बिना भी चलेगा।
+            </p>
+            <div class="dictation-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                aria-valuenow="0" aria-label="Downloading voice model">
+                <div class="dictation-progress-bar is-determinate" style="width:0%"></div>
+            </div>
+            <p class="dictation-sheet-copy muted" data-role="progress-label" aria-live="off">0%</p>
+        `;
+    }
+
+    /**
+     * @param {string} lang
+     * @param {(ok: boolean) => void} done
+     */
+    function renderTinyDownloadFailed(lang, done) {
+        if (!sheetBody) return;
+        sheetBody.innerHTML = `
+            <div class="dictation-sheet-icon is-error" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></div>
+            <h2 class="dictation-sheet-title">मॉडल डाउनलोड नहीं हुआ</h2>
+            <p class="dictation-sheet-sub">Could not download the voice model</p>
+            <p class="dictation-sheet-copy">
+                इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।
+            </p>
+            <div class="dictation-sheet-actions">
+                <button type="button" class="dictation-sheet-primary" data-action="retry"
+                    title="Try again">
+                    फिर कोशिश करें · Retry
+                </button>
+                <button type="button" class="dictation-sheet-secondary" data-action="cancel"
+                    title="Not now">
+                    अभी नहीं · Not now
+                </button>
+            </div>
+        `;
+        sheetBody.querySelector('[data-action="retry"]')?.addEventListener('click', () => {
+            void downloadTinyModel(lang, done);
+        });
+        sheetBody.querySelector('[data-action="cancel"]')?.addEventListener('click', () => {
+            sheet.close();
+            done(false);
+        });
+    }
+
+    /**
      * @param {string} lang
      * @returns {Promise<boolean>}
      */
@@ -455,7 +555,7 @@ export function initDictation(hooks) {
     /** @param {string} lang */
     function renderPackProgress(lang) {
         if (!sheetBody) return;
-        const name = lang === LANGS.HI ? 'हिंदी' : 'English';
+        const name = 'हिंदी';
         sheetBody.innerHTML = `
             <div class="dictation-sheet-icon" aria-hidden="true"><i class="fas fa-download"></i></div>
             <h2 class="dictation-sheet-title">${name} भाषा पैक</h2>
@@ -500,7 +600,7 @@ export function initDictation(hooks) {
      */
     function renderCloudConsent(lang, done) {
         if (!sheetBody) return;
-        const name = lang === LANGS.HI ? 'हिंदी' : 'English';
+        const name = 'हिंदी';
         sheetBody.innerHTML = `
             <div class="dictation-sheet-icon is-warn" aria-hidden="true"><i class="fas fa-cloud"></i></div>
             <h2 class="dictation-sheet-title">ऑनलाइन पहचान?</h2>
