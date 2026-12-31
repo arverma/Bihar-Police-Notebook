@@ -26,13 +26,15 @@ Both expose the same contract (`start / pause / resume / stop / toggle`, `onStat
 
 ## Shortcut
 
-**Ctrl+Shift+Space** (Windows/Linux) · **⌘⇧Space** (Mac), logic in `js/dictation-shortcut.js`:
+**Option ⌥** (Mac) · **Alt** (Windows/Linux), pressed on its own — the same one-key idea as Wispr Flow. Logic in `js/dictation-shortcut.js`:
 
-- **Hold** it, speak, release → push-to-talk (releasing after ≥ 350 ms stops dictation).
-- **Tap** it → hands-free; tap again or press Esc to stop.
+- **Hold** it ≥ 250 ms, speak, release → push-to-talk.
+- **Double-tap** it (two taps within 400 ms) → hands-free; press it once more or Esc to stop.
+- A single quick tap does nothing, so Alt's normal menu behaviour is unaffected.
+- Pressing any other key while it is down (Option+letter accents, Alt+Tab, Alt+Arrow) or adding Ctrl/⌘/Shift cancels the trigger.
 - Ctrl/⌘+Shift+D still toggles.
 
-A web page cannot see the Fn key or a bare Ctrl+Win (what Wispr Flow uses), so push-to-talk needs a real key; Space+Shift+Ctrl/⌘ has no browser, OS or IME binding. Ctrl and ⌘ are accepted on every platform. macOS drops Space's keyup while ⌘ is held, so releasing any chord key ends the hold. Ctrl+Alt is deliberately excluded: it is AltGr on many layouts.
+A web page cannot see the Fn key (Wispr Flow's Mac default) or a bare Ctrl+Win, so Option/Alt is the closest single key. The keyup of Alt is `preventDefault`ed so Windows/Linux browsers do not focus their menu bar.
 
 ## Flow
 

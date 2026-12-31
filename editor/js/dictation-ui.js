@@ -14,9 +14,9 @@ import {
     queryMicPermission,
 } from './dictation.js';
 import {
-    createHoldToTalk,
-    isShortcutChord,
-    isChordKey,
+    createOptionShortcut,
+    isTriggerKey,
+    isBareTrigger,
     shortcutLabel,
 } from './dictation-shortcut.js';
 import { createTinyAsrEngine, isTinyAsrSupported } from './tinyasr/engine.js';
@@ -189,8 +189,8 @@ export function initDictation(hooks) {
         void e;
     });
 
-    // Hold-to-talk / tap-to-toggle: see dictation-shortcut.js.
-    const holdToTalk = createHoldToTalk({
+    // Hold Option/Alt to talk, double-tap for hands-free: see dictation-shortcut.js.
+    const optionKey = createOptionShortcut({
         isActive: () => engine.isSessionActive(),
         start: () => handleMicTap(),
         stop: () => engine.stop(),
@@ -198,12 +198,17 @@ export function initDictation(hooks) {
 
     document.addEventListener('keydown', (e) => {
         if (isMobileUi()) return;
-        if (isShortcutChord(e)) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (!e.repeat) holdToTalk.press();
+        if (isTriggerKey(e)) {
+            if (isBareTrigger(e)) {
+                if (!e.repeat) optionKey.press();
+                else if (optionKey.isDown()) e.preventDefault();
+            } else {
+                optionKey.otherKey(); // Alt together with Ctrl/⌘/Shift: a chord, not ours
+            }
             return;
         }
+        // Any other key while Option/Alt is down means Option+key (accents, Alt+Tab…).
+        if (optionKey.isDown()) optionKey.otherKey();
         const meta = e.metaKey || e.ctrlKey;
         if (meta && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
             e.preventDefault();
@@ -217,11 +222,13 @@ export function initDictation(hooks) {
         }
     }, true);
 
-    // macOS swallows Space's keyup while ⌘ is held, so any chord key letting go ends a hold.
     document.addEventListener('keyup', (e) => {
-        if (holdToTalk.isDown() && isChordKey(e)) holdToTalk.release();
+        if (!isTriggerKey(e) || !optionKey.isDown()) return;
+        // Stop Windows/Linux browsers from focusing their menu bar when Alt is let go.
+        e.preventDefault();
+        optionKey.release();
     }, true);
-    window.addEventListener('blur', () => holdToTalk.release());
+    window.addEventListener('blur', () => optionKey.release());
 
     async function handleMicTap() {
         if (isMobileUi()) return;
@@ -278,7 +285,7 @@ export function initDictation(hooks) {
                         ? 'Resume dictation'
                         : status === 'loading'
                             ? 'Cancel voice model download'
-                            : `Start dictation (${shortcut}) — hold to talk, tap for hands-free`;
+                            : `Start dictation — hold ${shortcut} to talk, double-tap for hands-free`;
             micBtn.setAttribute('aria-label', label);
             micBtn.title = label;
         }
@@ -356,10 +363,10 @@ export function initDictation(hooks) {
             </p>
             <p class="dictation-sheet-copy">
                 <strong>शॉर्टकट:</strong> <kbd>${shortcut}</kbd> दबाए रखकर बोलें, छोड़ते ही रुक जाएगा।
-                एक बार दबाने पर लगातार सुनता रहेगा।
+                दो बार जल्दी दबाने पर लगातार सुनता रहेगा।
             </p>
             <p class="dictation-sheet-copy muted">
-                Shortcut: hold <kbd>${shortcut}</kbd> to talk, release to stop. Tap it once to keep listening.
+                Shortcut: hold <kbd>${shortcut}</kbd> to talk, release to stop. Double-tap it to keep listening.
             </p>
             <div class="dictation-sheet-actions">
                 <button type="button" class="dictation-sheet-primary" data-action="allow-mic"

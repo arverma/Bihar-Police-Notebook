@@ -90,9 +90,9 @@ test.describe('TinyASR first-use download', () => {
     expect(modelUrls.join(' ')).not.toContain('en-ru-uk');
   });
 
-  test('Ctrl+Shift+Space starts dictation without typing a space; the mic advertises the shortcut', async ({ page }) => {
+  test('Holding Option/Alt starts dictation without typing anything; the mic advertises the shortcut', async ({ page }) => {
     const mic = await openApp(page);
-    await expect(mic).toHaveAttribute('title', /Ctrl\+Shift\+Space|⌘⇧Space/);
+    await expect(mic).toHaveAttribute('title', /Option ⌥|Alt/);
 
     const field = page.locator('[data-field="event_date_place"]').first();
     await field.click();
@@ -101,11 +101,9 @@ test.describe('TinyASR first-use download', () => {
     });
     await field.click();
 
-    await page.keyboard.down('Control');
-    await page.keyboard.down('Shift');
-    await page.keyboard.press('Space');
-    await page.keyboard.up('Shift');
-    await page.keyboard.up('Control');
+    await page.keyboard.down('Alt');
+    await page.waitForTimeout(500);
+    await page.keyboard.up('Alt');
 
     // First use → the onboarding sheet (which proves the chord reached dictation) …
     await expect(page.locator('#dictationSheet')).toHaveAttribute('open', '');
