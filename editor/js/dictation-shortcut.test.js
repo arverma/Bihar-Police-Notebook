@@ -1,8 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createHoldToTalk, isShortcutChord, isChordKey, shortcutLabel, HOLD_MS } from './dictation-shortcut.js';
+import {
+    createOptionShortcut,
+    isTriggerKey,
+    isBareTrigger,
+    shortcutLabel,
+    HOLD_MS,
+    DOUBLE_TAP_MS,
+} from './dictation-shortcut.js';
 
+/** Manual clock + timers so the tests are deterministic. */
 function setup(active = false) {
     let t = 0;
+    let timers = [];
     const state = { active };
     const start = vi.fn(() => {
         state.active = true;
@@ -10,92 +19,159 @@ function setup(active = false) {
     const stop = vi.fn(() => {
         state.active = false;
     });
-    const h = createHoldToTalk({ isActive: () => state.active, start, stop, now: () => t });
-    return { h, start, stop, state, at: (ms) => (t = ms) };
+    const s = createOptionShortcut({
+        isActive: () => state.active,
+        start,
+        stop,
+        now: () => t,
+        setTimer: (fn, ms) => {
+            const timer = { fn, at: t + ms };
+            timers.push(timer);
+            return timer;
+        },
+        clearTimer: (timer) => {
+            timers = timers.filter((x) => x !== timer);
+        },
+    });
+    const advance = (ms) => {
+        t += ms;
+        for (const timer of [...timers]) {
+            if (timer.at <= t) {
+                timers = timers.filter((x) => x !== timer);
+                timer.fn();
+            }
+        }
+    };
+    return { s, start, stop, state, advance };
 }
 
-describe('hold-to-talk', () => {
-    it('hold: starts on press and stops on release', () => {
-        const { h, start, stop, at } = setup();
-        at(0);
-        h.press();
-        expect(start).toHaveBeenCalledTimes(1);
-        at(HOLD_MS + 200);
-        h.release();
-        expect(stop).toHaveBeenCalledTimes(1);
-    });
-
-    it('tap: keeps listening after a quick press and release', () => {
-        const { h, start, stop, state, at } = setup();
-        at(0);
-        h.press();
-        at(HOLD_MS - 100);
-        h.release();
-        expect(start).toHaveBeenCalledTimes(1);
-        expect(stop).not.toHaveBeenCalled();
-        expect(state.active).toBe(true);
-    });
-
-    it('a second tap stops hands-free dictation, and its release does not restart it', () => {
-        const { h, start, stop, at } = setup(true);
-        at(0);
-        h.press();
-        expect(stop).toHaveBeenCalledTimes(1);
-        at(HOLD_MS + 500);
-        h.release();
+describe('Option/Alt shortcut', () => {
+    it('hold: starts once held long enough and stops on release', () => {
+        const { s, start, stop, advance } = setup();
+        s.press();
         expect(start).not.toHaveBeenCalled();
+        advance(HOLD_MS);
+        expect(start).toHaveBeenCalledTimes(1);
+        advance(1500);
+        s.release();
         expect(stop).toHaveBeenCalledTimes(1);
     });
 
-    it('key auto-repeat does not restart or toggle', () => {
-        const { h, start, stop, at } = setup();
-        at(0);
-        h.press();
-        h.press();
-        h.press();
+    it('a single quick tap does nothing (Alt keeps its menu / accent behaviour)', () => {
+        const { s, start, stop, advance } = setup();
+        s.press();
+        advance(HOLD_MS - 100);
+        s.release();
+        advance(2000);
+        expect(start).not.toHaveBeenCalled();
+        expect(stop).not.toHaveBeenCalled();
+    });
+
+    it('double-tap starts hands-free, and one more press stops it', () => {
+        const { s, start, stop, state, advance } = setup();
+        s.press();
+        advance(80);
+        s.release();
+        advance(120);
+        s.press();
+        advance(80);
+        s.release();
         expect(start).toHaveBeenCalledTimes(1);
-        expect(stop).not.toHaveBeenCalled();
+        expect(state.active).toBe(true);
+
+        advance(3000);
+        s.press();
+        expect(stop).toHaveBeenCalledTimes(1);
+        advance(60);
+        s.release(); // the release of the stopping press must not restart
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(state.active).toBe(false);
     });
 
-    it('release without a press (focus returning to the window) is ignored', () => {
-        const { h, stop } = setup(true);
-        h.release();
-        expect(stop).not.toHaveBeenCalled();
+    it('two taps too far apart are not a double-tap', () => {
+        const { s, start, advance } = setup();
+        s.press();
+        advance(80);
+        s.release();
+        advance(DOUBLE_TAP_MS + 50);
+        s.press();
+        advance(80);
+        s.release();
+        expect(start).not.toHaveBeenCalled();
     });
 
-    it('a long hold whose session already ended does not stop twice', () => {
-        const { h, stop, state, at } = setup();
-        at(0);
-        h.press();
-        state.active = false; // e.g. the model failed to load
-        at(HOLD_MS + 100);
-        h.release();
-        expect(stop).not.toHaveBeenCalled();
+    it('Option+letter (another key while held) never starts dictation', () => {
+        const { s, start, advance } = setup();
+        s.press();
+        advance(60);
+        s.otherKey();
+        advance(1000);
+        s.release();
+        expect(start).not.toHaveBeenCalled();
+    });
+
+    it('a chord key after a tap cancels the double-tap window', () => {
+        const { s, start, advance } = setup();
+        s.press();
+        advance(80);
+        s.release();
+        s.otherKey();
+        s.press();
+        advance(80);
+        s.release();
+        expect(start).not.toHaveBeenCalled();
+    });
+
+    it('pressing another key during push-to-talk stops it', () => {
+        const { s, stop, advance } = setup();
+        s.press();
+        advance(HOLD_MS);
+        s.otherKey();
+        expect(stop).toHaveBeenCalledTimes(1);
+        s.release();
+        expect(stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores auto-repeat presses', () => {
+        const { s, start, advance } = setup();
+        s.press();
+        s.press();
+        s.press();
+        advance(HOLD_MS);
+        expect(start).toHaveBeenCalledTimes(1);
+    });
+
+    it('losing window focus mid-hold ends push-to-talk', () => {
+        const { s, stop, advance } = setup();
+        s.press();
+        advance(HOLD_MS + 100);
+        s.release(); // what the blur handler calls
+        expect(stop).toHaveBeenCalledTimes(1);
+    });
+
+    it('releasing before the hold threshold never fires the pending start', () => {
+        const { s, start, advance } = setup();
+        s.press();
+        advance(HOLD_MS - 10);
+        s.release();
+        advance(500);
+        expect(start).not.toHaveBeenCalled();
     });
 });
 
-describe('chord detection', () => {
-    const ev = (o) => ({ code: 'Space', shiftKey: true, ctrlKey: false, metaKey: false, altKey: false, ...o });
-
-    it('matches Ctrl+Shift+Space and Cmd+Shift+Space', () => {
-        expect(isShortcutChord(ev({ ctrlKey: true }))).toBe(true);
-        expect(isShortcutChord(ev({ metaKey: true }))).toBe(true);
+describe('key matching', () => {
+    it('matches Alt/Option only when no other modifier is down', () => {
+        expect(isTriggerKey({ code: 'AltLeft' })).toBe(true);
+        expect(isTriggerKey({ code: 'AltRight' })).toBe(true);
+        expect(isTriggerKey({ code: 'Space' })).toBe(false);
+        expect(isBareTrigger({ code: 'AltLeft' })).toBe(true);
+        expect(isBareTrigger({ code: 'AltLeft', ctrlKey: true })).toBe(false);
+        expect(isBareTrigger({ code: 'AltLeft', metaKey: true })).toBe(false);
+        expect(isBareTrigger({ code: 'AltLeft', shiftKey: true })).toBe(false);
     });
 
-    it('does not match plain Space, Shift+Space, or AltGr (Ctrl+Alt) combos', () => {
-        expect(isShortcutChord(ev({ shiftKey: false, ctrlKey: true }))).toBe(false);
-        expect(isShortcutChord(ev({}))).toBe(false);
-        expect(isShortcutChord(ev({ ctrlKey: true, altKey: true }))).toBe(false);
-        expect(isShortcutChord(ev({ code: 'KeyD', ctrlKey: true }))).toBe(false);
-    });
-
-    it('treats Space, Shift, Ctrl and Meta releases as the end of a hold', () => {
-        for (const code of ['Space', 'ShiftLeft', 'ControlRight', 'MetaLeft']) expect(isChordKey({ code })).toBe(true);
-        expect(isChordKey({ code: 'KeyA' })).toBe(false);
-    });
-
-    it('labels the shortcut per platform', () => {
-        expect(shortcutLabel(true)).toBe('⌘⇧Space');
-        expect(shortcutLabel(false)).toBe('Ctrl+Shift+Space');
+    it('labels the key per platform', () => {
+        expect(shortcutLabel(true)).toBe('Option ⌥');
+        expect(shortcutLabel(false)).toBe('Alt');
     });
 });
