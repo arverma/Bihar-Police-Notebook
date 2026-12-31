@@ -58,12 +58,12 @@ function toggleAlign(ed, value) {
 /**
  * @param {HTMLElement} el
  * @param {() => any} getEditor  the active document editor, or null
- * @param {{ listMenu?: HTMLElement | null, textMenu?: HTMLElement | null }} [parts]
+ * @param {{ listMenu?: HTMLElement | null, textMenu?: HTMLElement | null, alignMenu?: HTMLElement | null }} [parts]
  *   the dropdowns (kept outside the toolbar, which scrolls sideways and would clip
  *   them): list types, opened by `#listMenuToggle`, and italic/underline, opened by
- *   `#textMenuToggle`
+ *   `#textMenuToggle`, and alignment, opened by `#alignMenuToggle`
  */
-export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = null } = {}) {
+export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = null, alignMenu = null } = {}) {
     el.hidden = false;
 
     const fileInput = /** @type {HTMLInputElement | null} */ (el.querySelector('input[type="file"]'));
@@ -95,6 +95,11 @@ export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = n
     // Each dropdown's arrow lights up when something behind it is in use.
     const menus = [
         { root: listMenu, toggleId: 'listMenuToggle', inUse: (ed) => ed.isActive('bulletList') },
+        {
+            root: alignMenu,
+            toggleId: 'alignMenuToggle',
+            inUse: (ed) => ['left', 'center', 'right'].some((a) => ed.isActive({ textAlign: a })),
+        },
         { root: textMenu, toggleId: 'textMenuToggle', inUse: (ed) => ed.isActive('italic') || ed.isActive('underline') },
     ]
         .filter((m) => m.root)

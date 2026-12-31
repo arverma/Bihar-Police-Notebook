@@ -54,7 +54,7 @@ test('buttons are 40px touch targets (not bigger) and every one is reachable', a
   await expect(toolbar).toBeVisible();
   const buttons = toolbar.locator('button:visible');
   const count = await buttons.count();
-  expect(count).toBeGreaterThanOrEqual(9);
+  expect(count).toBeGreaterThanOrEqual(8); // bold, text ▾, justify, align ▾, list, list ▾, image, table
 
   // 40px touch targets: big enough to tap, small enough to keep the bar one short row.
   for (let i = 0; i < count; i += 1) {

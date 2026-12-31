@@ -195,11 +195,12 @@ test.describe('Print parity (live clone)', () => {
       const { text, align } = lines[i];
       if (i > 0) await page.keyboard.press('Enter');
       await page.keyboard.insertText(text);
-      if (align === 'right') {
-        // No toolbar button for right alignment; set it through the editor.
-        await page.evaluate(() => window.__bpDiarySheet.editor.commands.setTextAlign('right'));
+      if (align === 'justify') {
+        await page.locator('#formatToolbar > [data-cmd="align:justify"]').click();
       } else if (align) {
-        await page.locator(`#formatToolbar [data-cmd="align:${align}"]`).click();
+        // Left, centre and right live in the alignment dropdown.
+        await page.locator('#alignMenuToggle').click();
+        await page.locator(`#alignMenu [data-cmd="align:${align}"]`).click();
       }
     }
     await settle(page);
