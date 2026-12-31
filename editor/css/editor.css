@@ -181,6 +181,70 @@ body {
     cursor: default;
 }
 
+.format-toolbar button.list-menu-toggle {
+    width: 18px;
+    margin-left: -4px;
+    font-size: 9px;
+}
+
+/* List types: opened from the arrow beside the numbered-list button (toolbar.js). */
+.list-menu {
+    position: fixed;
+    z-index: 1050;
+    min-width: 168px;
+    padding: 4px;
+    background: var(--brand-white);
+    border: 1px solid var(--color-border-light);
+    border-radius: 10px;
+    box-shadow: var(--shadow-popup);
+}
+
+.list-menu[hidden] {
+    display: none;
+}
+
+.list-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--brand-primary, #1a365d);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.list-menu button kbd {
+    margin-left: auto;
+    padding-left: 14px;
+    color: var(--color-text-muted, #6b7280);
+    font: inherit;
+    font-size: 12px;
+}
+
+.list-menu button:hover {
+    background: rgba(26, 54, 93, 0.08);
+}
+
+.list-menu button:focus-visible {
+    outline: 2px solid var(--brand-primary, #1a365d);
+    outline-offset: -2px;
+}
+
+.list-menu button.is-active {
+    background: rgba(26, 54, 93, 0.16);
+}
+
+.list-menu button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 .format-toolbar-sep {
     width: 1px;
     height: 20px;
@@ -296,7 +360,7 @@ body {
 
 .diary-header-text > span {
     grid-column: 1;
-    font-size: 11px;
+    font-size: 13.75px; /* 11px + 25% */
     line-height: 1.35;
 }
 
@@ -327,7 +391,7 @@ body {
     display: flex;
     align-items: baseline;
     justify-content: center;
-    font-size: 12px;
+    font-size: 15px; /* 12px + 25% */
     font-weight: 400;
     justify-self: center;
     transform: translateX(42px);
@@ -352,7 +416,7 @@ body {
     flex-wrap: nowrap;
     width: 100%;
     gap: 0;
-    font-size: 12px;
+    font-size: 15px; /* 12px + 25% */
 }
 
 .diary-meta-row {
@@ -361,7 +425,7 @@ body {
     align-items: baseline;
     gap: 2px 0;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 15.84px; /* 12px × 1.1 × 1.2 */
     line-height: 1.7;
 }
 
@@ -443,12 +507,12 @@ span.diary-dotted-flow:has(> br:only-child) {
 
 span.diary-dotted-flow[data-field="event_date_place"]:empty,
 span.diary-dotted-flow[data-field="event_date_place"]:has(> br:only-child) {
-    min-width: 14em;
+    min-width: 11em;
 }
 
 span.diary-dotted-flow[data-field="sections"]:empty,
 span.diary-dotted-flow[data-field="sections"]:has(> br:only-child) {
-    min-width: 12em;
+    min-width: 8em;
 }
 
 span.diary-dotted-flow:empty::before {
@@ -466,9 +530,10 @@ span.diary-dotted-flow:focus {
     flex: 0 0 auto;
 }
 
+/* Thana and district: 75% of the width they used to stretch to (≈138px → 103px). */
 .diary-page-header [data-field="thana"],
 .diary-page-header [data-field="district"] {
-    flex: 1 1 0;
+    flex: 0 1 103px;
     min-width: 72px;
     max-width: none;
 }

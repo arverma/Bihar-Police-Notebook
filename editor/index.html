@@ -201,29 +201,27 @@
                 <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold" aria-pressed="false">
                     <i class="fas fa-bold" aria-hidden="true"></i>
                 </button>
-                <button type="button" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic" aria-pressed="false">
-                    <i class="fas fa-italic" aria-hidden="true"></i>
-                </button>
-                <button type="button" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"
-                    aria-pressed="false">
-                    <i class="fas fa-underline" aria-hidden="true"></i>
+                <button type="button" id="textMenuToggle" class="list-menu-toggle" title="Bold, italic, underline"
+                    aria-label="More text styles" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <span class="format-toolbar-sep" aria-hidden="true"></span>
-                <button type="button" data-cmd="align:center" title="Align center" aria-label="Align center"
+                <button type="button" data-cmd="align:justify" title="Justify (align to both edges)" aria-label="Justify"
                     aria-pressed="false">
-                    <i class="fas fa-align-center" aria-hidden="true"></i>
-                </button>
-                <button type="button" data-cmd="align:justify" title="Justify" aria-label="Justify" aria-pressed="false">
                     <i class="fas fa-align-justify" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="alignMenuToggle" class="list-menu-toggle" title="More alignments"
+                    aria-label="Alignment" aria-haspopup="menu" aria-expanded="false" aria-controls="alignMenu">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <span class="format-toolbar-sep" aria-hidden="true"></span>
                 <button type="button" data-cmd="list:ordered" title="Numbered list" aria-label="Numbered list"
                     aria-pressed="false">
                     <i class="fas fa-list-ol" aria-hidden="true"></i>
                 </button>
-                <button type="button" data-cmd="list:bullet" title="Bulleted list" aria-label="Bulleted list"
-                    aria-pressed="false">
-                    <i class="fas fa-list-ul" aria-hidden="true"></i>
+                <button type="button" id="listMenuToggle" class="list-menu-toggle" title="More list types"
+                    aria-label="List types" aria-haspopup="menu" aria-expanded="false" aria-controls="listMenu">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <span class="format-toolbar-sep" aria-hidden="true"></span>
                 <button type="button" data-cmd="image" title="Insert image" aria-label="Insert image">
@@ -491,6 +489,42 @@
         </button>
         <div class="dictation-sheet-body"></div>
     </dialog>
+
+    <div id="alignMenu" class="list-menu" role="menu" aria-label="Alignment" hidden>
+        <button type="button" role="menuitem" data-cmd="align:left" aria-pressed="false">
+            <i class="fas fa-align-left" aria-hidden="true"></i><span>Align left</span>
+        </button>
+        <button type="button" role="menuitem" data-cmd="align:center" aria-pressed="false">
+            <i class="fas fa-align-center" aria-hidden="true"></i><span>Align center</span>
+        </button>
+        <button type="button" role="menuitem" data-cmd="align:right" aria-pressed="false">
+            <i class="fas fa-align-right" aria-hidden="true"></i><span>Align right</span>
+        </button>
+        <button type="button" role="menuitem" data-cmd="align:justify" aria-pressed="false">
+            <i class="fas fa-align-justify" aria-hidden="true"></i><span>Justify</span>
+        </button>
+    </div>
+
+    <div id="textMenu" class="list-menu" role="menu" aria-label="Text styles" hidden>
+        <button type="button" role="menuitem" data-cmd="bold" aria-pressed="false">
+            <i class="fas fa-bold" aria-hidden="true"></i><span>Bold</span><kbd>Ctrl+B</kbd>
+        </button>
+        <button type="button" role="menuitem" data-cmd="italic" aria-pressed="false">
+            <i class="fas fa-italic" aria-hidden="true"></i><span>Italic</span><kbd>Ctrl+I</kbd>
+        </button>
+        <button type="button" role="menuitem" data-cmd="underline" aria-pressed="false">
+            <i class="fas fa-underline" aria-hidden="true"></i><span>Underline</span><kbd>Ctrl+U</kbd>
+        </button>
+    </div>
+
+    <div id="listMenu" class="list-menu" role="menu" aria-label="List types" hidden>
+        <button type="button" role="menuitem" data-cmd="list:ordered" aria-pressed="false">
+            <i class="fas fa-list-ol" aria-hidden="true"></i><span>Numbered list</span>
+        </button>
+        <button type="button" role="menuitem" data-cmd="list:bullet" aria-pressed="false">
+            <i class="fas fa-list-ul" aria-hidden="true"></i><span>Bulleted list</span>
+        </button>
+    </div>
 
     <aside id="punctuationPanel" class="punctuation-panel" role="dialog" aria-label="Punctuation marks">
         <div class="punctuation-content">

@@ -12,6 +12,7 @@
  * ./table-controls.js.
  */
 import { insertImageFiles } from './images.js';
+import { getPref, setPref } from '../prefs.js';
 
 /**
  * @typedef {{
@@ -26,9 +27,17 @@ const COMMANDS = {
     bold: { run: (ed) => ed.chain().focus().toggleBold().run(), active: (ed) => ed.isActive('bold') },
     italic: { run: (ed) => ed.chain().focus().toggleItalic().run(), active: (ed) => ed.isActive('italic') },
     underline: { run: (ed) => ed.chain().focus().toggleUnderline().run(), active: (ed) => ed.isActive('underline') },
+    'align:left': {
+        run: (ed) => toggleAlign(ed, 'left'),
+        active: (ed) => ed.isActive({ textAlign: 'left' }),
+    },
     'align:center': {
         run: (ed) => toggleAlign(ed, 'center'),
         active: (ed) => ed.isActive({ textAlign: 'center' }),
+    },
+    'align:right': {
+        run: (ed) => toggleAlign(ed, 'right'),
+        active: (ed) => ed.isActive({ textAlign: 'right' }),
     },
     'align:justify': {
         run: (ed) => toggleAlign(ed, 'justify'),
@@ -50,8 +59,12 @@ function toggleAlign(ed, value) {
 /**
  * @param {HTMLElement} el
  * @param {() => any} getEditor  the active document editor, or null
+ * @param {{ listMenu?: HTMLElement | null, textMenu?: HTMLElement | null, alignMenu?: HTMLElement | null }} [parts]
+ *   the dropdowns (kept outside the toolbar, which scrolls sideways and would clip
+ *   them): list types, opened by `#listMenuToggle`, and italic/underline, opened by
+ *   `#textMenuToggle`, and alignment, opened by `#alignMenuToggle`
  */
-export function initFormatToolbar(el, getEditor) {
+export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = null, alignMenu = null } = {}) {
     el.hidden = false;
 
     const fileInput = /** @type {HTMLInputElement | null} */ (el.querySelector('input[type="file"]'));
@@ -80,10 +93,68 @@ export function initFormatToolbar(el, getEditor) {
         sync();
     });
 
+    // Split buttons: the visible button shows whichever command of its dropdown was used
+    // last (remembered across visits); the arrow opens the full list. The arrow lights up
+    // when a command other than the visible one is in use at the caret.
+    const menus = [
+        { root: listMenu, toggleId: 'listMenuToggle', pref: 'toolbar.list', fallback: 'list:ordered' },
+        { root: alignMenu, toggleId: 'alignMenuToggle', pref: 'toolbar.align', fallback: 'align:justify' },
+        { root: textMenu, toggleId: 'textMenuToggle', pref: 'toolbar.text', fallback: 'bold' },
+    ]
+        .filter((m) => m.root)
+        .map((m) => {
+            const toggle = el.querySelector(`#${m.toggleId}`);
+            const primary = toggle?.previousElementSibling;
+            return {
+                ...m,
+                primary: primary instanceof HTMLButtonElement ? primary : null,
+                cmds: [...m.root.querySelectorAll('[data-cmd]')].map((b) => b.getAttribute('data-cmd') || ''),
+                dropdown: createDropdown(toggle ?? null, m.root),
+            };
+        })
+        .filter((m) => m.dropdown && m.primary);
+
+    /** Show `cmd` (one of the menu's items) on the visible button. */
+    function showOnPrimary(m, cmd) {
+        const item = m.root.querySelector(`[data-cmd="${cmd}"]`);
+        if (!item || !m.primary) return;
+        const label = item.querySelector('span')?.textContent?.trim() || cmd;
+        const kbd = item.querySelector('kbd')?.textContent?.trim();
+        const icon = m.primary.querySelector('i');
+        if (icon) icon.className = item.querySelector('i')?.className || icon.className;
+        m.primary.dataset.cmd = cmd;
+        m.primary.title = kbd ? `${label} (${kbd})` : label;
+        m.primary.setAttribute('aria-label', label);
+    }
+
+    for (const m of menus) {
+        const saved = getPref(m.pref, m.fallback);
+        showOnPrimary(m, m.cmds.includes(saved) ? saved : m.fallback);
+
+        m.root.addEventListener('mousedown', (e) => e.preventDefault());
+        m.root.addEventListener('click', (e) => {
+            const btn = e.target instanceof Element ? e.target.closest('[data-cmd]') : null;
+            const ed = getEditor();
+            if (!(btn instanceof HTMLButtonElement) || !ed || btn.disabled) return;
+            const cmd = btn.dataset.cmd || '';
+            COMMANDS[cmd]?.run(ed, ui);
+            showOnPrimary(m, cmd);
+            setPref(m.pref, cmd);
+            m.dropdown.close();
+            sync();
+        });
+    }
+
     function sync() {
         const ed = getEditor();
         const usable = Boolean(ed?.isFocused || ed?.view.hasFocus());
-        el.querySelectorAll('[data-cmd]').forEach((btn) => {
+                for (const m of menus) {
+            const shown = m.primary?.dataset.cmd;
+            const other = ed && m.cmds.some((c) => c !== shown && COMMANDS[c]?.active?.(ed));
+            m.dropdown.toggle.classList.toggle('is-active', Boolean(ed && other));
+        }
+        const buttons = [el, ...menus.map((m) => m.root)].flatMap((root) => [...root.querySelectorAll('[data-cmd]')]);
+        buttons.forEach((btn) => {
             const cmd = COMMANDS[btn.getAttribute('data-cmd') || ''];
             if (!cmd) return;
             if (cmd.active) {
@@ -98,4 +169,48 @@ export function initFormatToolbar(el, getEditor) {
 
     sync();
     return { sync };
+}
+
+/**
+ * A small dropdown under (or, near the bottom of the screen, above) its toggle button.
+ * Closes on Esc, on a click outside, and when the window resizes.
+ * @param {Element | null} toggle
+ * @param {HTMLElement} menu
+ */
+function createDropdown(toggle, menu) {
+    if (!(toggle instanceof HTMLElement)) return null;
+    const isOpen = () => !menu.hidden;
+
+    function place() {
+        const b = toggle.getBoundingClientRect();
+        const w = menu.offsetWidth;
+        const h = menu.offsetHeight;
+        const left = Math.min(Math.max(8, b.left + b.width / 2 - w / 2), window.innerWidth - w - 8);
+        const below = b.bottom + 6 + h <= window.innerHeight - 8;
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.top = `${Math.round(below ? b.bottom + 6 : b.top - 6 - h)}px`;
+    }
+    function close() {
+        if (!isOpen()) return;
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+    }
+    function open() {
+        menu.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        place();
+    }
+
+    toggle.addEventListener('click', () => (isOpen() ? close() : open()));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) {
+            close();
+            toggle.focus({ preventScroll: true });
+        }
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (isOpen() && e.target instanceof Node && !menu.contains(e.target) && !toggle.contains(e.target)) close();
+    }, true);
+    window.addEventListener('resize', close);
+    return { toggle, close };
 }

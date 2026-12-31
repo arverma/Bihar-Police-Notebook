@@ -37,6 +37,39 @@ for (const key of ['L', 'E', 'R', 'J']) {
 
 test('the toolbar centre button still aligns', async ({ page }) => {
   await typeAndWatchKeydown(page);
-  await page.locator('button[data-cmd="align:center"]').click();
+  await page.locator('#alignMenuToggle').click();
+  await page.locator('#alignMenu [data-cmd="align:center"]').click();
   expect(await alignOfCaret(page)).toBe('center');
+});
+
+test('the toolbar left and right buttons align, and toggle back off', async ({ page }) => {
+  await typeAndWatchKeydown(page);
+  const right = page.locator('#alignMenu [data-cmd="align:right"]');
+  const left = page.locator('#alignMenu [data-cmd="align:left"]');
+  const open = () => page.locator('#alignMenuToggle').click();
+  await open();
+  await right.click();
+  expect(await alignOfCaret(page)).toBe('right');
+  await open();
+  await expect(right).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await open();
+  await left.click();
+  expect(await alignOfCaret(page)).toBe('left');
+  await open();
+  await expect(left).toHaveAttribute('aria-pressed', 'true');
+  await expect(right).toHaveAttribute('aria-pressed', 'false');
+  await left.click(); // toggles back to the default
+  await open();
+  await expect(left).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('justify is the default visible button; others are only in the menu until used', async ({ page }) => {
+  await typeAndWatchKeydown(page);
+  await expect(page.locator('#formatToolbar > [data-cmd="align:justify"]')).toBeVisible();
+  for (const a of ['left', 'center', 'right']) {
+    await expect(page.locator(`#formatToolbar > [data-cmd="align:${a}"]`)).toHaveCount(0);
+  }
+  await page.locator('#formatToolbar > [data-cmd="align:justify"]').click();
+  expect(await alignOfCaret(page)).toBe('justify');
 });
