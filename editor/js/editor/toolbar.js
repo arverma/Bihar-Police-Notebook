@@ -26,9 +26,17 @@ const COMMANDS = {
     bold: { run: (ed) => ed.chain().focus().toggleBold().run(), active: (ed) => ed.isActive('bold') },
     italic: { run: (ed) => ed.chain().focus().toggleItalic().run(), active: (ed) => ed.isActive('italic') },
     underline: { run: (ed) => ed.chain().focus().toggleUnderline().run(), active: (ed) => ed.isActive('underline') },
+    'align:left': {
+        run: (ed) => toggleAlign(ed, 'left'),
+        active: (ed) => ed.isActive({ textAlign: 'left' }),
+    },
     'align:center': {
         run: (ed) => toggleAlign(ed, 'center'),
         active: (ed) => ed.isActive({ textAlign: 'center' }),
+    },
+    'align:right': {
+        run: (ed) => toggleAlign(ed, 'right'),
+        active: (ed) => ed.isActive({ textAlign: 'right' }),
     },
     'align:justify': {
         run: (ed) => toggleAlign(ed, 'justify'),

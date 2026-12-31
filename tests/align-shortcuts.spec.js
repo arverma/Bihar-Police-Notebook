@@ -40,3 +40,18 @@ test('the toolbar centre button still aligns', async ({ page }) => {
   await page.locator('button[data-cmd="align:center"]').click();
   expect(await alignOfCaret(page)).toBe('center');
 });
+
+test('the toolbar left and right buttons align, and toggle back off', async ({ page }) => {
+  await typeAndWatchKeydown(page);
+  const right = page.locator('button[data-cmd="align:right"]');
+  const left = page.locator('button[data-cmd="align:left"]');
+  await right.click();
+  expect(await alignOfCaret(page)).toBe('right');
+  await expect(right).toHaveAttribute('aria-pressed', 'true');
+  await left.click();
+  expect(await alignOfCaret(page)).toBe('left');
+  await expect(left).toHaveAttribute('aria-pressed', 'true');
+  await expect(right).toHaveAttribute('aria-pressed', 'false');
+  await left.click(); // toggles back to the default
+  await expect(left).toHaveAttribute('aria-pressed', 'false');
+});
