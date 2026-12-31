@@ -227,9 +227,9 @@
                     aria-pressed="false">
                     <i class="fas fa-list-ol" aria-hidden="true"></i>
                 </button>
-                <button type="button" data-cmd="list:bullet" title="Bulleted list" aria-label="Bulleted list"
-                    aria-pressed="false">
-                    <i class="fas fa-list-ul" aria-hidden="true"></i>
+                <button type="button" id="listMenuToggle" class="list-menu-toggle" title="More list types"
+                    aria-label="List types" aria-haspopup="menu" aria-expanded="false" aria-controls="listMenu">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <span class="format-toolbar-sep" aria-hidden="true"></span>
                 <button type="button" data-cmd="image" title="Insert image" aria-label="Insert image">
@@ -497,6 +497,15 @@
         </button>
         <div class="dictation-sheet-body"></div>
     </dialog>
+
+    <div id="listMenu" class="list-menu" role="menu" aria-label="List types" hidden>
+        <button type="button" role="menuitem" data-cmd="list:ordered" aria-pressed="false">
+            <i class="fas fa-list-ol" aria-hidden="true"></i><span>Numbered list</span>
+        </button>
+        <button type="button" role="menuitem" data-cmd="list:bullet" aria-pressed="false">
+            <i class="fas fa-list-ul" aria-hidden="true"></i><span>Bulleted list</span>
+        </button>
+    </div>
 
     <aside id="punctuationPanel" class="punctuation-panel" role="dialog" aria-label="Punctuation marks">
         <div class="punctuation-content">

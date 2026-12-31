@@ -1678,7 +1678,9 @@ function initApp() {
     });
 
     if (formatToolbarEl) {
-        formatToolbar = initFormatToolbar(formatToolbarEl, () => activeSheet()?.editor ?? null);
+        formatToolbar = initFormatToolbar(formatToolbarEl, () => activeSheet()?.editor ?? null, {
+            listMenu: document.getElementById('listMenu'),
+        });
         initKeyboardDock(formatToolbarEl);
         const tableControls = initTableControls(() => activeSheet()?.editor ?? null);
         const syncToolbar = () => {

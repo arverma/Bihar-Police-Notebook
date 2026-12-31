@@ -58,8 +58,10 @@ function toggleAlign(ed, value) {
 /**
  * @param {HTMLElement} el
  * @param {() => any} getEditor  the active document editor, or null
+ * @param {{ listMenu?: HTMLElement | null }} [parts]  the list-type dropdown (outside the
+ *   toolbar, which scrolls sideways and would clip it), opened by `#listMenuToggle`
  */
-export function initFormatToolbar(el, getEditor) {
+export function initFormatToolbar(el, getEditor, { listMenu = null } = {}) {
     el.hidden = false;
 
     const fileInput = /** @type {HTMLInputElement | null} */ (el.querySelector('input[type="file"]'));
@@ -88,10 +90,24 @@ export function initFormatToolbar(el, getEditor) {
         sync();
     });
 
+    const menu = listMenu ? createDropdown(el.querySelector('#listMenuToggle'), listMenu) : null;
+    listMenu?.addEventListener('mousedown', (e) => e.preventDefault());
+    listMenu?.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('[data-cmd]') : null;
+        const ed = getEditor();
+        if (!(btn instanceof HTMLButtonElement) || !ed || btn.disabled) return;
+        COMMANDS[btn.dataset.cmd || '']?.run(ed, ui);
+        menu?.close();
+        sync();
+    });
+
     function sync() {
         const ed = getEditor();
         const usable = Boolean(ed?.isFocused || ed?.view.hasFocus());
-        el.querySelectorAll('[data-cmd]').forEach((btn) => {
+        // The arrow lights up when the list type behind it (bullets) is the one in use.
+        menu?.toggle.classList.toggle('is-active', Boolean(ed && ed.isActive('bulletList')));
+        const buttons = [...el.querySelectorAll('[data-cmd]'), ...(listMenu?.querySelectorAll('[data-cmd]') ?? [])];
+        buttons.forEach((btn) => {
             const cmd = COMMANDS[btn.getAttribute('data-cmd') || ''];
             if (!cmd) return;
             if (cmd.active) {
@@ -106,4 +122,48 @@ export function initFormatToolbar(el, getEditor) {
 
     sync();
     return { sync };
+}
+
+/**
+ * A small dropdown under (or, near the bottom of the screen, above) its toggle button.
+ * Closes on Esc, on a click outside, and when the window resizes.
+ * @param {Element | null} toggle
+ * @param {HTMLElement} menu
+ */
+function createDropdown(toggle, menu) {
+    if (!(toggle instanceof HTMLElement)) return null;
+    const isOpen = () => !menu.hidden;
+
+    function place() {
+        const b = toggle.getBoundingClientRect();
+        const w = menu.offsetWidth;
+        const h = menu.offsetHeight;
+        const left = Math.min(Math.max(8, b.left + b.width / 2 - w / 2), window.innerWidth - w - 8);
+        const below = b.bottom + 6 + h <= window.innerHeight - 8;
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.top = `${Math.round(below ? b.bottom + 6 : b.top - 6 - h)}px`;
+    }
+    function close() {
+        if (!isOpen()) return;
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+    }
+    function open() {
+        menu.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        place();
+    }
+
+    toggle.addEventListener('click', () => (isOpen() ? close() : open()));
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) {
+            close();
+            toggle.focus({ preventScroll: true });
+        }
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (isOpen() && e.target instanceof Node && !menu.contains(e.target) && !toggle.contains(e.target)) close();
+    }, true);
+    window.addEventListener('resize', close);
+    return { toggle, close };
 }
