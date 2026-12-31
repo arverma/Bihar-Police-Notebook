@@ -71,7 +71,7 @@ describe('loadModel', () => {
 
     it('falls back to the next mirror when one fails', async () => {
         const fetchMock = vi.fn(async (url) => {
-            if (url.startsWith('https://a.test')) throw new Error('mirror down');
+            if (new URL(url).hostname === 'a.test') throw new Error('mirror down');
             return respond(gz);
         });
         vi.stubGlobal('fetch', fetchMock);
