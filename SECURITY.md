@@ -29,7 +29,7 @@ We aim to acknowledge reports within **7 days** and share a fix timeline after t
 
 - Compromised or malicious browser extensions unrelated to this project
 - User clearing site data / using a new domain (IndexedDB is origin-scoped; this is expected)
-- Third-party services used by choice (e.g. Google Input Tools, optional cloud speech, optional Google Drive backup) when used as designed after user consent
+- Third-party services used by choice (e.g. Google Input Tools, the browser's own speech service when the offline voice model is unavailable, one-time download of the open voice model from Cloudflare R2 or, as a backup, Hugging Face, optional Google Drive backup) when used as designed after user consent
 - Social engineering or physical access to the device
 
 ## Scope notes for researchers

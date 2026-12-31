@@ -135,6 +135,28 @@ body.app-shell {
     text-decoration: none;
 }
 
+.seo-intro-content .seo-intro-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.9rem;
+}
+
+.seo-intro-content .seo-disclaimer {
+    margin: 12px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border-medium);
+    color: var(--color-text-muted, #6b7280);
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.seo-intro-content .seo-disclaimer a {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
 .seo-links {
     display: flex;
     align-items: center;

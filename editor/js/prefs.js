@@ -43,7 +43,6 @@ export function removePref(key) {
     }
 }
 
-export const DICTATION_LANG_KEY = 'dictation.lang';
 export const DICTATION_ONBOARDED_KEY = 'dictation.onboarded';
 
 /** @param {string} lang */
