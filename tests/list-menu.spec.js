@@ -42,3 +42,27 @@ test('Esc and an outside click close the menu', async ({ page }) => {
   await page.mouse.click(5, 400);
   await expect(menu).toBeHidden();
 });
+
+test('bold stays on the toolbar; italic and underline live in the text menu', async ({ page }) => {
+  await ready(page);
+  await expect(page.locator('#formatToolbar > [data-cmd="bold"]')).toBeVisible();
+  await expect(page.locator('#formatToolbar > [data-cmd="italic"]')).toHaveCount(0);
+  await expect(page.locator('#formatToolbar > [data-cmd="underline"]')).toHaveCount(0);
+
+  const menu = page.locator('#textMenu');
+  await page.locator('#textMenuToggle').click();
+  await expect(menu).toBeVisible();
+  await menu.locator('[data-cmd="italic"]').click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#textMenuToggle')).toHaveClass(/is-active/);
+  await expect(page.locator('[contenteditable] em, [contenteditable] i').first()).toBeAttached();
+});
+
+test('opening one dropdown closes the other', async ({ page }) => {
+  await ready(page);
+  await page.locator('#listMenuToggle').click();
+  await expect(page.locator('#listMenu')).toBeVisible();
+  await page.locator('#textMenuToggle').click();
+  await expect(page.locator('#textMenu')).toBeVisible();
+  await expect(page.locator('#listMenu')).toBeHidden();
+});

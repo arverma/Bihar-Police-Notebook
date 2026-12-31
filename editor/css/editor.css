@@ -219,6 +219,14 @@ body {
     cursor: pointer;
 }
 
+.list-menu button kbd {
+    margin-left: auto;
+    padding-left: 14px;
+    color: var(--color-text-muted, #6b7280);
+    font: inherit;
+    font-size: 12px;
+}
+
 .list-menu button:hover {
     background: rgba(26, 54, 93, 0.08);
 }
@@ -417,7 +425,7 @@ body {
     align-items: baseline;
     gap: 2px 0;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 13.2px; /* 12px + 10% */
     line-height: 1.7;
 }
 
@@ -522,9 +530,10 @@ span.diary-dotted-flow:focus {
     flex: 0 0 auto;
 }
 
+/* Thana and district: 75% of the width they used to stretch to (≈138px → 103px). */
 .diary-page-header [data-field="thana"],
 .diary-page-header [data-field="district"] {
-    flex: 1 1 0;
+    flex: 0 1 103px;
     min-width: 72px;
     max-width: none;
 }

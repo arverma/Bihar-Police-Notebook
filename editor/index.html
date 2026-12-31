@@ -201,12 +201,9 @@
                 <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold" aria-pressed="false">
                     <i class="fas fa-bold" aria-hidden="true"></i>
                 </button>
-                <button type="button" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic" aria-pressed="false">
-                    <i class="fas fa-italic" aria-hidden="true"></i>
-                </button>
-                <button type="button" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"
-                    aria-pressed="false">
-                    <i class="fas fa-underline" aria-hidden="true"></i>
+                <button type="button" id="textMenuToggle" class="list-menu-toggle" title="Italic, underline"
+                    aria-label="More text styles" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <span class="format-toolbar-sep" aria-hidden="true"></span>
                 <button type="button" data-cmd="align:left" title="Align left" aria-label="Align left" aria-pressed="false">
@@ -497,6 +494,15 @@
         </button>
         <div class="dictation-sheet-body"></div>
     </dialog>
+
+    <div id="textMenu" class="list-menu" role="menu" aria-label="Text styles" hidden>
+        <button type="button" role="menuitem" data-cmd="italic" aria-pressed="false">
+            <i class="fas fa-italic" aria-hidden="true"></i><span>Italic</span><kbd>Ctrl+I</kbd>
+        </button>
+        <button type="button" role="menuitem" data-cmd="underline" aria-pressed="false">
+            <i class="fas fa-underline" aria-hidden="true"></i><span>Underline</span><kbd>Ctrl+U</kbd>
+        </button>
+    </div>
 
     <div id="listMenu" class="list-menu" role="menu" aria-label="List types" hidden>
         <button type="button" role="menuitem" data-cmd="list:ordered" aria-pressed="false">

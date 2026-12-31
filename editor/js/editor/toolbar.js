@@ -58,10 +58,12 @@ function toggleAlign(ed, value) {
 /**
  * @param {HTMLElement} el
  * @param {() => any} getEditor  the active document editor, or null
- * @param {{ listMenu?: HTMLElement | null }} [parts]  the list-type dropdown (outside the
- *   toolbar, which scrolls sideways and would clip it), opened by `#listMenuToggle`
+ * @param {{ listMenu?: HTMLElement | null, textMenu?: HTMLElement | null }} [parts]
+ *   the dropdowns (kept outside the toolbar, which scrolls sideways and would clip
+ *   them): list types, opened by `#listMenuToggle`, and italic/underline, opened by
+ *   `#textMenuToggle`
  */
-export function initFormatToolbar(el, getEditor, { listMenu = null } = {}) {
+export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = null } = {}) {
     el.hidden = false;
 
     const fileInput = /** @type {HTMLInputElement | null} */ (el.querySelector('input[type="file"]'));
@@ -90,23 +92,31 @@ export function initFormatToolbar(el, getEditor, { listMenu = null } = {}) {
         sync();
     });
 
-    const menu = listMenu ? createDropdown(el.querySelector('#listMenuToggle'), listMenu) : null;
-    listMenu?.addEventListener('mousedown', (e) => e.preventDefault());
-    listMenu?.addEventListener('click', (e) => {
-        const btn = e.target instanceof Element ? e.target.closest('[data-cmd]') : null;
-        const ed = getEditor();
-        if (!(btn instanceof HTMLButtonElement) || !ed || btn.disabled) return;
-        COMMANDS[btn.dataset.cmd || '']?.run(ed, ui);
-        menu?.close();
-        sync();
-    });
+    // Each dropdown's arrow lights up when something behind it is in use.
+    const menus = [
+        { root: listMenu, toggleId: 'listMenuToggle', inUse: (ed) => ed.isActive('bulletList') },
+        { root: textMenu, toggleId: 'textMenuToggle', inUse: (ed) => ed.isActive('italic') || ed.isActive('underline') },
+    ]
+        .filter((m) => m.root)
+        .map((m) => ({ ...m, dropdown: createDropdown(el.querySelector(`#${m.toggleId}`), m.root) }))
+        .filter((m) => m.dropdown);
+    for (const m of menus) {
+        m.root.addEventListener('mousedown', (e) => e.preventDefault());
+        m.root.addEventListener('click', (e) => {
+            const btn = e.target instanceof Element ? e.target.closest('[data-cmd]') : null;
+            const ed = getEditor();
+            if (!(btn instanceof HTMLButtonElement) || !ed || btn.disabled) return;
+            COMMANDS[btn.dataset.cmd || '']?.run(ed, ui);
+            m.dropdown.close();
+            sync();
+        });
+    }
 
     function sync() {
         const ed = getEditor();
         const usable = Boolean(ed?.isFocused || ed?.view.hasFocus());
-        // The arrow lights up when the list type behind it (bullets) is the one in use.
-        menu?.toggle.classList.toggle('is-active', Boolean(ed && ed.isActive('bulletList')));
-        const buttons = [...el.querySelectorAll('[data-cmd]'), ...(listMenu?.querySelectorAll('[data-cmd]') ?? [])];
+                for (const m of menus) m.dropdown.toggle.classList.toggle('is-active', Boolean(ed && m.inUse(ed)));
+        const buttons = [el, ...menus.map((m) => m.root)].flatMap((root) => [...root.querySelectorAll('[data-cmd]')]);
         buttons.forEach((btn) => {
             const cmd = COMMANDS[btn.getAttribute('data-cmd') || ''];
             if (!cmd) return;
