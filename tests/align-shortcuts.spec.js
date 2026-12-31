@@ -64,7 +64,7 @@ test('the toolbar left and right buttons align, and toggle back off', async ({ p
   await expect(left).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('justify stays on the toolbar; left, centre and right live in the alignment menu', async ({ page }) => {
+test('justify is the default visible button; others are only in the menu until used', async ({ page }) => {
   await typeAndWatchKeydown(page);
   await expect(page.locator('#formatToolbar > [data-cmd="align:justify"]')).toBeVisible();
   for (const a of ['left', 'center', 'right']) {

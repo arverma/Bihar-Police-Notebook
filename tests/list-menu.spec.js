@@ -27,7 +27,8 @@ test('the arrow opens a menu with both list types; bulleted applies and closes i
   await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('[contenteditable] ul').first()).toBeVisible();
-  await expect(toggle).toHaveClass(/is-active/); // bullets are the active type
+  // The bulleted button is now the visible one, and is pressed.
+  await expect(page.locator('#formatToolbar > [data-cmd="list:bullet"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Esc and an outside click close the menu', async ({ page }) => {
@@ -43,19 +44,49 @@ test('Esc and an outside click close the menu', async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
-test('bold stays on the toolbar; italic and underline live in the text menu', async ({ page }) => {
+test('the visible button of each dropdown shows the command used last, and remembers it', async ({ page }) => {
   await ready(page);
-  await expect(page.locator('#formatToolbar > [data-cmd="bold"]')).toBeVisible();
-  await expect(page.locator('#formatToolbar > [data-cmd="italic"]')).toHaveCount(0);
-  await expect(page.locator('#formatToolbar > [data-cmd="underline"]')).toHaveCount(0);
+  const bar = page.locator('#formatToolbar');
+  // Defaults.
+  await expect(bar.locator('[data-cmd="bold"]')).toBeVisible();
+  await expect(bar.locator('[data-cmd="align:justify"]')).toBeVisible();
+  await expect(bar.locator('[data-cmd="list:ordered"]')).toBeVisible();
 
-  const menu = page.locator('#textMenu');
+  const pick = async (toggle, menu, cmd) => {
+    await page.locator(toggle).click();
+    await page.locator(`${menu} [data-cmd="${cmd}"]`).click();
+  };
+  await pick('#textMenuToggle', '#textMenu', 'italic');
+  await pick('#alignMenuToggle', '#alignMenu', 'align:center');
+  await pick('#listMenuToggle', '#listMenu', 'list:bullet');
+
+  await expect(bar.locator('> [data-cmd="italic"]')).toBeVisible();
+  await expect(bar.locator('> [data-cmd="bold"]')).toHaveCount(0);
+  // Nothing becomes unreachable: bold is still in the menu.
   await page.locator('#textMenuToggle').click();
-  await expect(menu).toBeVisible();
-  await menu.locator('[data-cmd="italic"]').click();
-  await expect(menu).toBeHidden();
+  await expect(page.locator('#textMenu [data-cmd="bold"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bar.locator('> [data-cmd="align:center"]')).toBeVisible();
+  await expect(bar.locator('> [data-cmd="list:bullet"]')).toBeVisible();
+  await expect(bar.locator('> [data-cmd="list:bullet"]')).toHaveAttribute('aria-label', 'Bulleted list');
+  await expect(bar.locator('> [data-cmd="italic"]')).toHaveAttribute('title', /Italic \(Ctrl\+I\)/);
+
+  // The visible button is itself a working button for that command.
+  await expect(bar.locator('> [data-cmd="list:bullet"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // Remembered on the next visit.
+  await page.reload();
+  await expect(page.locator('#formatToolbar > [data-cmd="italic"]')).toBeVisible();
+  await expect(page.locator('#formatToolbar > [data-cmd="align:center"]')).toBeVisible();
+  await expect(page.locator('#formatToolbar > [data-cmd="list:bullet"]')).toBeVisible();
+});
+
+test('the arrow lights up when a command that is not the visible one is in use', async ({ page }) => {
+  await ready(page);
+  await page.locator('#textMenuToggle').click();
+  await page.locator('#textMenu [data-cmd="italic"]').click(); // visible = italic
+  await page.keyboard.press('ControlOrMeta+b'); // bold on, but the visible button is italic
   await expect(page.locator('#textMenuToggle')).toHaveClass(/is-active/);
-  await expect(page.locator('[contenteditable] em, [contenteditable] i').first()).toBeAttached();
 });
 
 test('opening one dropdown closes the other', async ({ page }) => {

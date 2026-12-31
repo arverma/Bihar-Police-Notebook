@@ -12,6 +12,7 @@
  * ./table-controls.js.
  */
 import { insertImageFiles } from './images.js';
+import { getPref, setPref } from '../prefs.js';
 
 /**
  * @typedef {{
@@ -92,26 +93,53 @@ export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = n
         sync();
     });
 
-    // Each dropdown's arrow lights up when something behind it is in use.
+    // Split buttons: the visible button shows whichever command of its dropdown was used
+    // last (remembered across visits); the arrow opens the full list. The arrow lights up
+    // when a command other than the visible one is in use at the caret.
     const menus = [
-        { root: listMenu, toggleId: 'listMenuToggle', inUse: (ed) => ed.isActive('bulletList') },
-        {
-            root: alignMenu,
-            toggleId: 'alignMenuToggle',
-            inUse: (ed) => ['left', 'center', 'right'].some((a) => ed.isActive({ textAlign: a })),
-        },
-        { root: textMenu, toggleId: 'textMenuToggle', inUse: (ed) => ed.isActive('italic') || ed.isActive('underline') },
+        { root: listMenu, toggleId: 'listMenuToggle', pref: 'toolbar.list', fallback: 'list:ordered' },
+        { root: alignMenu, toggleId: 'alignMenuToggle', pref: 'toolbar.align', fallback: 'align:justify' },
+        { root: textMenu, toggleId: 'textMenuToggle', pref: 'toolbar.text', fallback: 'bold' },
     ]
         .filter((m) => m.root)
-        .map((m) => ({ ...m, dropdown: createDropdown(el.querySelector(`#${m.toggleId}`), m.root) }))
-        .filter((m) => m.dropdown);
+        .map((m) => {
+            const toggle = el.querySelector(`#${m.toggleId}`);
+            const primary = toggle?.previousElementSibling;
+            return {
+                ...m,
+                primary: primary instanceof HTMLButtonElement ? primary : null,
+                cmds: [...m.root.querySelectorAll('[data-cmd]')].map((b) => b.getAttribute('data-cmd') || ''),
+                dropdown: createDropdown(toggle ?? null, m.root),
+            };
+        })
+        .filter((m) => m.dropdown && m.primary);
+
+    /** Show `cmd` (one of the menu's items) on the visible button. */
+    function showOnPrimary(m, cmd) {
+        const item = m.root.querySelector(`[data-cmd="${cmd}"]`);
+        if (!item || !m.primary) return;
+        const label = item.querySelector('span')?.textContent?.trim() || cmd;
+        const kbd = item.querySelector('kbd')?.textContent?.trim();
+        const icon = m.primary.querySelector('i');
+        if (icon) icon.className = item.querySelector('i')?.className || icon.className;
+        m.primary.dataset.cmd = cmd;
+        m.primary.title = kbd ? `${label} (${kbd})` : label;
+        m.primary.setAttribute('aria-label', label);
+    }
+
     for (const m of menus) {
+        const saved = getPref(m.pref, m.fallback);
+        showOnPrimary(m, m.cmds.includes(saved) ? saved : m.fallback);
+
         m.root.addEventListener('mousedown', (e) => e.preventDefault());
         m.root.addEventListener('click', (e) => {
             const btn = e.target instanceof Element ? e.target.closest('[data-cmd]') : null;
             const ed = getEditor();
             if (!(btn instanceof HTMLButtonElement) || !ed || btn.disabled) return;
-            COMMANDS[btn.dataset.cmd || '']?.run(ed, ui);
+            const cmd = btn.dataset.cmd || '';
+            COMMANDS[cmd]?.run(ed, ui);
+            showOnPrimary(m, cmd);
+            setPref(m.pref, cmd);
             m.dropdown.close();
             sync();
         });
@@ -120,7 +148,11 @@ export function initFormatToolbar(el, getEditor, { listMenu = null, textMenu = n
     function sync() {
         const ed = getEditor();
         const usable = Boolean(ed?.isFocused || ed?.view.hasFocus());
-                for (const m of menus) m.dropdown.toggle.classList.toggle('is-active', Boolean(ed && m.inUse(ed)));
+                for (const m of menus) {
+            const shown = m.primary?.dataset.cmd;
+            const other = ed && m.cmds.some((c) => c !== shown && COMMANDS[c]?.active?.(ed));
+            m.dropdown.toggle.classList.toggle('is-active', Boolean(ed && other));
+        }
         const buttons = [el, ...menus.map((m) => m.root)].flatMap((root) => [...root.querySelectorAll('[data-cmd]')]);
         buttons.forEach((btn) => {
             const cmd = COMMANDS[btn.getAttribute('data-cmd') || ''];

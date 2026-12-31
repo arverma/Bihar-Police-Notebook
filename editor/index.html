@@ -201,7 +201,7 @@
                 <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold" aria-pressed="false">
                     <i class="fas fa-bold" aria-hidden="true"></i>
                 </button>
-                <button type="button" id="textMenuToggle" class="list-menu-toggle" title="Italic, underline"
+                <button type="button" id="textMenuToggle" class="list-menu-toggle" title="Bold, italic, underline"
                     aria-label="More text styles" aria-haspopup="menu" aria-expanded="false" aria-controls="textMenu">
                     <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
@@ -506,6 +506,9 @@
     </div>
 
     <div id="textMenu" class="list-menu" role="menu" aria-label="Text styles" hidden>
+        <button type="button" role="menuitem" data-cmd="bold" aria-pressed="false">
+            <i class="fas fa-bold" aria-hidden="true"></i><span>Bold</span><kbd>Ctrl+B</kbd>
+        </button>
         <button type="button" role="menuitem" data-cmd="italic" aria-pressed="false">
             <i class="fas fa-italic" aria-hidden="true"></i><span>Italic</span><kbd>Ctrl+I</kbd>
         </button>

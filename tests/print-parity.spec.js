@@ -195,10 +195,8 @@ test.describe('Print parity (live clone)', () => {
       const { text, align } = lines[i];
       if (i > 0) await page.keyboard.press('Enter');
       await page.keyboard.insertText(text);
-      if (align === 'justify') {
-        await page.locator('#formatToolbar > [data-cmd="align:justify"]').click();
-      } else if (align) {
-        // Left, centre and right live in the alignment dropdown.
+      if (align) {
+        // Every alignment is in the dropdown (the visible button shows the last one used).
         await page.locator('#alignMenuToggle').click();
         await page.locator(`#alignMenu [data-cmd="align:${align}"]`).click();
       }
